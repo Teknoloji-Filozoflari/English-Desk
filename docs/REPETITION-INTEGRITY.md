@@ -18,8 +18,16 @@ saat geri alındığı için geçmişte kalan cevaplar kayıt üretmez. Arayüzd
 eşzamanlı gönderimleri engelleyen kilit bulunur. Değişiklik yoksa `persist`
 dosyaya tekrar yazmaz. Başarısız kayıtta mevcut veriler ve cevap görünümü korunur.
 
-Eski `review` motorunun hesapları korunur: Tekrar 10 dakika, Zorlandım 1 gün,
-Bildim ilk seferde 1 gün, sonrasında önceki aralığın yaklaşık 2,2 katıdır.
+**Tekrar et** alanındaki `review` motoru FSRS-5 kullanır (`src/fsrs.ts`,
+varsayılan parametreler, hedef hatırlama oranı %90). Her kartın hafıza
+sağlamlığı (`stability`, gün), zorluğu (`difficulty`, 1-10) ve son cevap anı
+(`lastReview`) saklanır. Tekrar kartı 10 dakika sonra yeniden sorar ve
+sağlamlığı düşürür. Zorlandım ve Bildim, geçen süreye ve kartın zorluğuna göre
+sonraki aralığı hesaplar. Yeni bir kartta Zorlandım 1 gün, Bildim 3 gün sonra
+sorar; ardışık Bildim cevapları yaklaşık 11, 35 ve 101 güne uzanır (en çok 10
+yıl). FSRS öncesinden kalan kartlar (kullanıcı kararıyla) sıfırdan başlar: FSRS
+durumu olmayan her kart hemen tekrar sırasına girer ve sonraki cevabı ilk cevap
+gibi planlanır. Cevap sayısı ve geçmişi korunur.
 `review` ile `memorization` birbirinin geçmişini değiştirmez.
 
 Eski kelimelerde bu iki alanın bulunması zorunlu değildir. Hatalı kayıtlar

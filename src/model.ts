@@ -94,7 +94,15 @@ export type Word = {
   senses?: WordSense[];
   examples?: { example: string; translation: string; source: string }[];
   verbForms?: VerbForms;
-  review?: { due: number; interval: number; repetitions: number };
+  review?: {
+    due: number;
+    interval: number;
+    repetitions: number;
+    // FSRS memory state; cards from before FSRS have none until answered.
+    stability?: number;
+    difficulty?: number;
+    lastReview?: number;
+  };
   memorization?: Memorization;
   studyActivity?: StudyActivity;
   contexts?: WordContext[];
@@ -451,7 +459,17 @@ export function validateNotebook(value: unknown): Notebook {
           w.review.interval < 0 ||
           w.review.interval > 3650 ||
           w.review.repetitions < 0 ||
-          w.review.repetitions > 10000),
+          w.review.repetitions > 10000 ||
+          (w.review.stability !== undefined &&
+            (!Number.isFinite(w.review.stability) ||
+              w.review.stability <= 0 ||
+              w.review.stability > 36500)) ||
+          (w.review.difficulty !== undefined &&
+            (!Number.isFinite(w.review.difficulty) ||
+              w.review.difficulty < 1 ||
+              w.review.difficulty > 10)) ||
+          (w.review.lastReview !== undefined &&
+            !Number.isFinite(w.review.lastReview))),
     )
   )
     throw new Error("Yedekte tekrar bilgisi geçersiz.");
@@ -630,6 +648,15 @@ export function validateNotebook(value: unknown): Notebook {
               due: w.review.due,
               interval: w.review.interval,
               repetitions: w.review.repetitions,
+              ...(w.review.stability !== undefined
+                ? { stability: w.review.stability }
+                : {}),
+              ...(w.review.difficulty !== undefined
+                ? { difficulty: w.review.difficulty }
+                : {}),
+              ...(w.review.lastReview !== undefined
+                ? { lastReview: w.review.lastReview }
+                : {}),
             },
           }
         : {}),

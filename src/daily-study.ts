@@ -1,5 +1,10 @@
 import type { Notebook, Word } from "./model.ts";
-import { calendarDay, isCalendarDay, memorizationDue } from "./memorization.ts";
+import {
+  addDays,
+  calendarDay,
+  isCalendarDay,
+  memorizationDue,
+} from "./memorization.ts";
 import { isDue } from "./review.ts";
 import { learningWrongGroups, grammarCards, grammarDue } from "./learning.ts";
 
@@ -63,6 +68,45 @@ export function firstLearnedDay(word: Word): string | undefined {
     .filter((day): day is string => !!day)
     .sort()[0];
 }
+// Days with at least one answered word card: in the answer log, a finished
+// memorization step or the last legacy review.
+export function studyDays(data: Notebook): Set<string> {
+  const days = new Set<string>();
+  for (const word of data.words) {
+    for (const answer of word.answerHistory ?? []) days.add(answer.day);
+    for (const day of word.memorization?.reviews ?? []) days.add(day);
+    for (const day of [
+      word.memorization?.learnedOn,
+      word.studyActivity?.lastReviewedOn,
+      word.studyActivity?.firstLearnedOn,
+    ])
+      if (day) days.add(day);
+  }
+  return days;
+}
+
+// The current streak still counts yesterday's run until today is over, so the
+// counter does not drop to zero in the morning before the first answer.
+export function studyStreak(data: Notebook, today = calendarDay()) {
+  const days = studyDays(data);
+  const studiedToday = days.has(today);
+  let current = 0;
+  for (
+    let day = studiedToday ? today : addDays(today, -1);
+    days.has(day);
+    day = addDays(day, -1)
+  )
+    current++;
+  let longest = 0;
+  for (const day of days) {
+    if (days.has(addDays(day, -1))) continue;
+    let length = 0;
+    for (let next = day; days.has(next); next = addDays(next, 1)) length++;
+    longest = Math.max(longest, length);
+  }
+  return { current, longest, studiedToday };
+}
+
 export function dailyStudy(data: Notebook, now = Date.now()) {
   const today = calendarDay(new Date(now));
   const sampleIds = new Set(
@@ -128,5 +172,6 @@ export function dailyStudy(data: Notebook, now = Date.now()) {
     wrongCount: wrong.reduce((sum, group) => sum + group.questions.length, 0),
     stories: data.stories.filter((story) => !story.sample),
     personalWords: words.length,
+    streak: studyStreak(data, today),
   };
 }

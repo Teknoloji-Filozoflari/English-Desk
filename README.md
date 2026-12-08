@@ -126,7 +126,7 @@ Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş ya
 3. **Bugün** panelindeki tekrar kısayollarını kullan. Kartı açmak veya cevabı görmek yeterli değildir; cevabını kaydettiğinde sayaçlar güncellenir.
 4. **Bugün → İlerlemem · İstatistikleri aç** ile kaydedilmiş çalışma geçmişini incele.
 
-Gecikmiş ezber tekrarlarında gerçek cevap günü saklanır; ilk öğrenme gününe bağlı takvim kaymaz ve günde bir adım tamamlanır. Ezber dışındaki **Tekrar et** alanı mevcut ayrı aralık motorunu kullanır.
+Gecikmiş ezber tekrarlarında gerçek cevap günü saklanır; ilk öğrenme gününe bağlı takvim kaymaz ve günde bir adım tamamlanır. Ezber dışındaki **Tekrar et** alanı FSRS aralıklı tekrar algoritmasını kullanır: her kelimenin ne kadar zor olduğunu ve ne kadar sağlam hatırlandığını cevaplarından öğrenir, kartı unutmak üzereyken tekrar sorar. FSRS öncesinden kalan kartlar bir kez sıfırdan başlar: hepsi tekrar sırasına girer ve ilk cevaptan itibaren yeniden planlanır. **Bugün** sayfasındaki **Çalışma serisi** art arda kelime çalıştığın günleri sayar.
 
 Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hikâyelerde geçtiğinde kaynaklar birlikte saklanır. Phrasal verbs, collocations, farklı anlamlara ait örnekler ve kişisel cümleler desteklenir.
 

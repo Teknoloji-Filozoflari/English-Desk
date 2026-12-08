@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dailyStudy } from "../src/daily-study.ts";
+import { dailyStudy, studyStreak } from "../src/daily-study.ts";
 import { validateNotebook } from "../src/model.ts";
 import {
   enrollMemorization,
@@ -148,7 +148,9 @@ test("legacy review answers are not invented as first learning, and days reset w
   assert.equal(tomorrow.completed, 0);
   assert.equal(tomorrow.learned, 0);
   assert.equal(tomorrow.pending, 0);
-  assert.equal(dailyStudy(notebook, now + 2 * 86400000).pending, 1);
+  const days = notebook.words[0].review.interval;
+  assert.equal(dailyStudy(notebook, now + (days - 1) * 86400000).pending, 0);
+  assert.equal(dailyStudy(notebook, now + days * 86400000).pending, 1);
 });
 
 test("editing the goal changes progress, not the schedule; zero is supported", () => {
@@ -323,4 +325,46 @@ test("goals and activity survive disk restart and JSON restore; partial backups 
       .studyPreferences,
     undefined,
   );
+});
+
+test("study streak counts consecutive answered days and survives until today ends", () => {
+  const answer = (day, n) => ({
+    id: `${day}-${n}`,
+    day,
+    outcome: "good",
+    activity: "review",
+    engine: "legacy",
+  });
+  const notebook = data([
+    {
+      ...word("a"),
+      answerHistory: ["2026-10-10", "2026-10-11", "2026-10-12"].map(answer),
+    },
+    {
+      ...word("b"),
+      answerHistory: [answer("2026-10-16", 1)],
+      memorization: {
+        addedOn: "2026-10-15",
+        learnedOn: "2026-10-17",
+        reviews: ["2026-10-18"],
+      },
+    },
+  ]);
+  assert.deepEqual(studyStreak(notebook, "2026-10-19"), {
+    current: 3,
+    longest: 3,
+    studiedToday: false,
+  });
+  assert.deepEqual(studyStreak(notebook, "2026-10-18"), {
+    current: 3,
+    longest: 3,
+    studiedToday: true,
+  });
+  assert.equal(studyStreak(notebook, "2026-10-20").current, 0);
+  assert.deepEqual(studyStreak(data([]), "2026-10-19"), {
+    current: 0,
+    longest: 0,
+    studiedToday: false,
+  });
+  assert.equal(dailyStudy(notebook, now).streak.current, 3);
 });

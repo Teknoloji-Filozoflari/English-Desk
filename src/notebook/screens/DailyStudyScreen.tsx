@@ -162,6 +162,15 @@ export function DailyStudyScreen(props: Props) {
           `${plan.remainingNew} kelime hedefin kaldı`,
         )}
         {stat(
+          "Çalışma serisi",
+          `${plan.streak.current} gün`,
+          plan.streak.studiedToday
+            ? `Bugün çalıştın. En uzun serin ${plan.streak.longest} gün.`
+            : plan.streak.current
+              ? "Seriyi sürdürmek için bugün bir kelime çalış."
+              : "Bugün bir kelime çalışarak seriyi başlat.",
+        )}
+        {stat(
           "Tahmini süre",
           `${plan.estimatedMinutes} dk`,
           "Kalan kelime çalışması için",
