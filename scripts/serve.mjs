@@ -302,6 +302,7 @@ export function createNotebookServer({
   });
   server.on("close", () => {
     void backups.close();
+    store.close();
   });
   return server;
 }

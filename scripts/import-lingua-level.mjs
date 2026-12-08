@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
-import { copyFile, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 import { isLevel, validateNotebook } from '../src/model.ts';
+import { createStore } from './notebook-store.mjs';
 
 const execFileAsync = promisify(execFile);
 const questionMarker = 'Did you understand the text?';
@@ -65,12 +66,14 @@ async function extractPdf(path, level) {
   return parseLinguaText(stdout, level);
 }
 
-export async function importLevel({ source, level, notebookPath, dryRun = false }) {
+export async function importLevel({ source, level, dataDirectory, dryRun = false }) {
   if (!isLevel(level)) throw new Error(`Geçersiz seviye: ${level}`);
   const filenames = (await readdir(source)).filter(name => name.toLowerCase().endsWith('.pdf')).sort();
   if (!filenames.length) throw new Error(`PDF bulunamadı: ${source}`);
 
-  const notebook = validateNotebook(JSON.parse(await readFile(notebookPath, 'utf8')));
+  const store = createStore(dataDirectory);
+  const { data: notebook, revision } = await store.read();
+  if (!notebook) { store.close(); throw new Error(`Defter bulunamadı: ${dataDirectory}`); }
   const additions = [];
   const replacements = new Map();
   for (const filename of filenames) {
@@ -89,13 +92,9 @@ export async function importLevel({ source, level, notebookPath, dryRun = false 
   if (!dryRun && (additions.length || replacements.size)) {
     const stories = notebook.stories.map(story => replacements.get(story.id) ?? story).concat(additions);
     const updated = validateNotebook({ ...notebook, stories });
-    const backupDirectory = join(resolve(notebookPath, '..'), 'backups');
-    await mkdir(backupDirectory, { recursive: true });
-    await copyFile(notebookPath, join(backupDirectory, `${Date.now()}-before-lingua-${level}.json`));
-    const temporary = `${notebookPath}.tmp`;
-    await writeFile(temporary, `${JSON.stringify(updated, null, 2)}\n`, { flag: 'w' });
-    await rename(temporary, notebookPath);
-  }
+    // The store keeps an automatic copy of the notebook before the import.
+    try { await store.update(revision, () => updated, { force: true }); } finally { store.close(); }
+  } else store.close();
   return { scanned: filenames.length, added: additions.length, updated: replacements.size, stories: [...additions, ...replacements.values()] };
 }
 
@@ -107,11 +106,11 @@ async function main() {
   };
   const source = value('--source');
   const level = value('--level');
-  const notebookPath = value('--notebook') ?? fileURLToPath(new URL('../data/notebook.json', import.meta.url));
+  const dataDirectory = value('--data') ?? fileURLToPath(new URL('../data/', import.meta.url));
   if (!source || !level) {
-    throw new Error('Kullanım: node scripts/import-lingua-level.mjs --source DİZİN --level A1 [--notebook DOSYA] [--dry-run]');
+    throw new Error('Kullanım: node scripts/import-lingua-level.mjs --source DİZİN --level A1 [--data DİZİN] [--dry-run]');
   }
-  const result = await importLevel({ source: resolve(source), level, notebookPath: resolve(notebookPath), dryRun: args.includes('--dry-run') });
+  const result = await importLevel({ source: resolve(source), level, dataDirectory: resolve(dataDirectory), dryRun: args.includes('--dry-run') });
   const action = args.includes('--dry-run') ? 'bulundu' : 'işlendi';
   console.log(`${result.scanned} PDF tarandı; ${result.added} yeni, ${result.updated} güncellenmiş ${level} hikâyesi ${action}.`);
   for (const story of result.stories) console.log(`- ${story.title} (${story.text.length} karakter)`);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createStore, snapshotsToPrune } from "../scripts/notebook-store.mjs";
@@ -62,7 +62,7 @@ test("pruning keeps the newest copies and one copy per recent day", () => {
 test("saves keep a bounded number of automatic copies", async (t) => {
   const path = await directory(t);
   let clock = Date.UTC(2026, 11, 8, 9);
-  const store = createStore(path, { now: () => clock++ });
+  const store = createStore(path, { now: () => clock++, snapshotInterval: 0 });
   let revision = null;
   for (let i = 0; i < 70; i++)
     revision = (await store.save(notebook(`w${i}`), revision)).revision;
@@ -94,17 +94,42 @@ test("restoring a copy keeps the current notebook as a new copy", async (t) => {
   });
 });
 
-test("a corrupt notebook can be recovered from a copy and is preserved", async (t) => {
+test("a corrupt database can be recovered from a copy and is preserved", async (t) => {
   const path = await directory(t);
   let clock = Date.UTC(2026, 11, 8, 9);
-  const store = createStore(path, { now: () => clock++ });
+  let store = createStore(path, { now: () => clock++ });
   let { revision } = await store.save(notebook("kept"), null);
   await store.save(notebook("later"), revision);
-  await writeFile(join(path, "notebook.json"), "{ broken");
+  store.close();
+  for (const suffix of ["-wal", "-shm"])
+    await rm(join(path, "notebook.sqlite" + suffix), { force: true });
+  await writeFile(join(path, "notebook.sqlite"), "this is not a database");
+  store = createStore(path, { now: () => clock++ });
   await assert.rejects(store.read());
   const [copy] = await store.listSnapshots();
   const restored = await store.restoreSnapshot(copy.id, null);
   assert.equal(restored.data.words[0].word, "kept");
+  assert.equal((await store.read()).data.words[0].word, "kept");
   const files = await readdir(join(path, "backups"));
-  assert.ok(files.some((f) => f.startsWith("corrupt-")));
+  assert.ok(files.some((f) => /^corrupt-.*\.sqlite$/.test(f)));
+  store.close();
+});
+
+test("a corrupt notebook.json from an earlier version is preserved on recovery", async (t) => {
+  const path = await directory(t);
+  let clock = Date.UTC(2026, 11, 8, 9);
+  const store = createStore(path, { now: () => clock++ });
+  await mkdir(join(path, "backups"), { recursive: true });
+  await writeFile(
+    join(path, "backups", name(clock - 1000)),
+    JSON.stringify(notebook("old")),
+  );
+  await writeFile(join(path, "notebook.json"), "{ broken");
+  await assert.rejects(store.read());
+  const [copy] = await store.listSnapshots();
+  await store.restoreSnapshot(copy.id, null);
+  assert.equal((await store.read()).data.words[0].word, "old");
+  const files = await readdir(join(path, "backups"));
+  assert.ok(files.some((f) => /^corrupt-.*\.json$/.test(f)));
+  store.close();
 });

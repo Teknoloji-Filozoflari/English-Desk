@@ -19,7 +19,7 @@ export default defineConfig({
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: "node scripts/serve-e2e.mjs",
+    command: "node --disable-warning=ExperimentalWarning scripts/serve-e2e.mjs",
     url: "http://127.0.0.1:8082/api/words/status",
     reuseExistingServer: false,
     timeout: 30_000,

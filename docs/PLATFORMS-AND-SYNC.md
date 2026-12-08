@@ -15,7 +15,7 @@ hale getirildi ve CI'a eklendi. Geniş native ekranlardaki kayıt açıklaması 
 | Özellik                                  | Yerel web                                                                                  | Android / iOS kaynak uygulaması                                                      |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | Çalıştırma                               | Node.js 24+ yerel sunucu ve tarayıcı                                                       | Expo / React Native                                                                  |
-| Kalıcı veri                              | `data/notebook.json`, yerel `/api/notebook`                                                | AsyncStorage, `english-desk-native-v1` anahtarı                                      |
+| Kalıcı veri                              | `data/notebook.sqlite`, yerel `/api/notebook`                                              | AsyncStorage, `english-desk-native-v1` anahtarı                                      |
 | Kelime, ezber, gramer, sınav, istatistik | Ortak veri modeli ve çalışma motorları                                                     | Aynı ortak model ve motorlar; JavaScript derlemesi doğrulandı                        |
 | Kelime dosyaları                         | CSV / TSV / Anki metin dosyası, tarayıcı seçici ve indirme                                 | Aynı metin biçimleri, Expo dosya seçici ve paylaşım menüsü                           |
 | Tam / seçili yedek                       | ZIP dışa aktarımı; JSON / ZIP geri yükleme; sesler isteğe bağlı                            | JSON paylaşımı ve JSON geri yükleme; ZIP arşivi ve ses dosyası aktarımı uygulanmamış |
@@ -61,13 +61,7 @@ korur. Web'deki dosya revizyonu, otomatik önceki dosya kopyası ve çok pencere
 korumasının AsyncStorage'da eşdeğeri bulunmuyor. Uygulama düzeyindeki işlem
 kilidi, cihazlar arası çakışma koruması olarak değerlendirilmemelidir.
 
-**Kurtarma sınırı:** Kod incelemesine göre web'de `notebook.json` dosyasının
-kendisi okunamayacak kadar bozulmuşsa, yedek geri yükleme de mevcut dosya ve
-revizyonu okuduğundan uygulama içinden bu dosyayı otomatik onaramaz. Bu durum,
-geçerli bir deftere yedek geri yüklemekten farklıdır. Orijinal bozuk dosya ve
-yedekler korunarak ayrı bir dosya kurtarma adımı gerekir; bu fazda bozuk dosyanın
-üzerine zorla yazan bir kurtarma yolu eklenmedi. Native cihaz depolama arızası
-için de fiziksel cihaz kurtarma testi yapılmadı.
+**Kurtarma:** Defter `data/notebook.sqlite` dosyası okunamazsa uygulama düzenlemeyi kapatır ve **Otomatik kopyalar** ekranını önerir. Seçilen kopyaya dönülürken bozuk dosya `data/backups/corrupt-…` adıyla korunur.
 
 ## Yedekleme ve aktarım değerlendirmesi
 

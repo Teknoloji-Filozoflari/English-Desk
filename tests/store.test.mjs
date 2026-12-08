@@ -47,10 +47,7 @@ test("Dosya kaydı, tekrar okuma, yedekleme ve çakışma koruması", async () =
   };
   await store.save(next, first.revision);
   assert.equal((await readdir(join(dir, "backups"))).length, 1);
-  assert.deepEqual(
-    JSON.parse(await readFile(join(dir, "notebook.json"), "utf8")),
-    next,
-  );
+  assert.deepEqual((await createStore(dir).read()).data, next);
   await assert.rejects(store.save({ version: 2 }, null));
   assert.deepEqual((await store.read()).data, next);
 });

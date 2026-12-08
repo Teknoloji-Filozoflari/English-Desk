@@ -7,7 +7,7 @@ Kelime eklerken yalnızca İngilizce kelimeyi yazıp Kaydet'e basabilirsin. Boş
 - Türkçe anlam alanı seçilen İngilizce sözlük açıklamasının çevirisidir; kısa bir Türkçe sözlük maddesi olduğu iddia edilmez. Örnek cümle yoksa uydurulmaz.
 - CEFR eşleştirmesi kelime ve kelime türüne göre yapılır. Belirsiz/eksik eşleşmeler **Seviye bekleyen kelimeler** altında kalır. Çekimli kelimeler için gelişigüzel kök tahmini yapılmaz. Seviyeler bağlamın her anlamını ayrı ayrı değerlendirmez.
 - Dolu alanlar korunur. Yeniden otomatik bulmak istediğin alanı düzenleyicide temizle. Bir kelimenin birden çok anlamını ayrı kartlar halinde saklama henüz desteklenmez.
-- API hataları kartları silmez. Süresi dolmuş başarılı önbellek, servis erişilemezse kullanılabilir; bulunamayan kelime sonuçları yalnızca bir gün önbellekte tutulur. Kartlar ve kaynak bilgileri `data/notebook.json` içinde kalır; bu kişisel dosya Git tarafından yok sayılır, başka bilgisayara taşırken ayrıca yedeklenmelidir. Geçici sözlük/çeviri önbelleği `data/dictionary-cache/` içindedir ve Git'e alınmaz.
+- API hataları kartları silmez. Süresi dolmuş başarılı önbellek, servis erişilemezse kullanılabilir; bulunamayan kelime sonuçları yalnızca bir gün önbellekte tutulur. Kartlar ve kaynak bilgileri `data/notebook.sqlite` içinde kalır; bu kişisel dosya Git tarafından yok sayılır, başka bilgisayara taşırken ayrıca yedeklenmelidir. Geçici sözlük/çeviri önbelleği `data/dictionary-cache/` içindedir ve Git'e alınmaz.
 
 ## Türkçe çeviri kurulumu
 

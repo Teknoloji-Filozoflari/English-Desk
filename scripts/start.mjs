@@ -50,7 +50,7 @@ async function main(){
  const build=await fingerprint(['src/','public/','App.tsx','index.ts','app.json','package-lock.json']);
  if(!existsSync('dist/index.html')||state.build!==build){await node(['scripts/prepare-pdf.mjs']);await node(['node_modules/expo/bin/cli','export','--platform','web']);state.build=await fingerprint(['src/','public/','App.tsx','index.ts','app.json','package-lock.json']);await writeFile(join(runtime,'startup.json'),JSON.stringify(state));}
  console.log('English Desk: '+address+' — Durdurmak için Ctrl+C');
- const server=spawn(process.execPath,['--use-system-ca','scripts/serve.mjs'],{cwd:root,env,stdio:'inherit',windowsHide:true});
+ const server=spawn(process.execPath,['--use-system-ca','--disable-warning=ExperimentalWarning','scripts/serve.mjs'],{cwd:root,env,stdio:'inherit',windowsHide:true});
  const stopped=new Promise((resolve,reject)=>{server.on('error',reject);server.on('exit',code=>code===0?resolve():reject(Error(`Yerel sunucu durdu (${code}).`)));});
  stopped.catch(()=>{});
  if(await waitForServer())openBrowser();

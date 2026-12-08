@@ -106,7 +106,7 @@ Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hik
 
 | Kayıt                                       | Nerede tutulur?                                                |
 | ------------------------------------------- | -------------------------------------------------------------- |
-| Defter, çalışma geçmişi, hedefler, sınavlar | Docker'da `notebook-data` volume'ü → `/app/data/notebook.json` |
+| Defter, çalışma geçmişi, hedefler, sınavlar | Docker'da `notebook-data` volume'ü → `/app/data/notebook.sqlite`|
 | Önceki otomatik defter sürümleri            | Aynı volume içinde `/app/data/backups/` (son 50 + son 30 gün)  |
 | Hikâye sesleri                              | Aynı volume içinde `/app/data/story-audio/`                    |
 | İsteğe bağlı çeviri ortamı                  | `translation-runtime` ve `translation-python` volume'leri      |
@@ -114,7 +114,7 @@ Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hik
 
 `docker compose down` verileri korur. **`docker compose down -v` volume'leri ve kayıtları siler; normal durdurma veya güncellemede kullanma.** Docker kurulumu yeni bir defter açıyorsa eski kurulumundan tam ZIP yedeği alıp geri yükle.
 
-Her kayıttan önce defterin otomatik bir kopyası alınır; son 50 kopya ve son 30 günün her günü için bir kopya saklanır. **Otomatik kopyalar** bağlantısından istediğin kopyaya dönebilirsin; defter dosyası bozulursa da aynı ekran açılır ve bozuk dosya `backups/corrupt-…json` olarak korunur.
+Defter `data/notebook.sqlite` SQLite veritabanında tutulur; her kayıtta yalnız değişen kartlar yazılır. Önceki sürümden kalan `notebook.json` ilk kayıtta otomatik taşınır ve `notebook.pre-sqlite.json` adıyla korunur. Defter değişmeden önce en fazla 10 dakikada bir (geri yüklemelerden önce her zaman) JSON kopyası alınır; son 50 kopya ve son 30 günün her günü için bir kopya saklanır. **Otomatik kopyalar** bağlantısından istediğin kopyaya dönebilirsin; defter dosyası bozulursa da aynı ekran açılır ve bozuk dosya `backups/corrupt-…` adıyla korunur.
 
 CSV/TSV kelime aktarımı tam yedek değildir; çalışma geçmişi, sınav sonuçları ve sesler için JSON/ZIP kullan. ZIP sınırı 2 GB, JSON içeriği sınırı 20 MB'dır. Yedekler şifrelenmez. İçe aktarma önizleme ve onay olmadan mevcut kayıtları topluca değiştirmez.
 

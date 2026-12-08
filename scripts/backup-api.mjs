@@ -303,29 +303,33 @@ export function createBackupApi({ store, directory, host, allowRequest }) {
       const copied = [];
       let result;
       try {
-        result = await store.update(body.revision, async (value) => {
-          const candidate = planRestore(
-            value ?? emptyNotebook(),
-            session.bundle,
-            body,
-            available,
-          ).data;
-          const existing = new Set((value?.stories ?? []).map((s) => s.id));
-          if (body.sections.includes("stories")) {
-            await mkdir(join(directory, "story-audio"), { recursive: true });
-            for (const story of candidate.stories) {
-              if (body.mode !== "replace" && existing.has(story.id)) continue;
-              const source = session.audioFiles.get(story.audioId);
-              if (!source) continue;
-              const id = "restore-" + randomUUID(),
-                target = join(directory, "story-audio", id + ".mp3");
-              await copyFile(source, target, constants.COPYFILE_EXCL);
-              copied.push(target);
-              story.audioId = id;
+        result = await store.update(
+          body.revision,
+          async (value) => {
+            const candidate = planRestore(
+              value ?? emptyNotebook(),
+              session.bundle,
+              body,
+              available,
+            ).data;
+            const existing = new Set((value?.stories ?? []).map((s) => s.id));
+            if (body.sections.includes("stories")) {
+              await mkdir(join(directory, "story-audio"), { recursive: true });
+              for (const story of candidate.stories) {
+                if (body.mode !== "replace" && existing.has(story.id)) continue;
+                const source = session.audioFiles.get(story.audioId);
+                if (!source) continue;
+                const id = "restore-" + randomUUID(),
+                  target = join(directory, "story-audio", id + ".mp3");
+                await copyFile(source, target, constants.COPYFILE_EXCL);
+                copied.push(target);
+                story.audioId = id;
+              }
             }
-          }
-          return candidate;
-        });
+            return candidate;
+          },
+          { force: true },
+        );
       } catch (error) {
         await Promise.all(copied.map((file) => unlink(file).catch(() => {})));
         throw error;
