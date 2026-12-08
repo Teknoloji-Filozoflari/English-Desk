@@ -1,5 +1,7 @@
 # FAZ 9 — Platform uyumluluğu ve senkronizasyon değerlendirmesi
 
+> **Karar (Aralık 2026):** Desteklenen platform Linux ve Windows bilgisayardaki yerel web uygulamasıdır. Android/iOS kaynakları deneysel olarak korunur; yeni özellikler yalnız masaüstü web için geliştirilir ve mobil sürüm için paket yayımlanmaz.
+
 ## Sonuç ve kapsam
 
 Çalışan yerel veri akışları korundu. Bu fazda bulut hesabı, uzak veri deposu,

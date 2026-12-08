@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
@@ -337,6 +338,15 @@ export function NotebookApp() {
             </Text>
             <Text style={styles.topbarStatus}>● Kişisel kütüphane</Text>
           </View>
+          {Platform.OS !== "web" && (
+            <View style={styles.tip}>
+              <Text style={styles.tipText}>
+                Mobil sürüm deneyseldir ve desteklenmez. Desteklenen sürüm Linux
+                ve Windows bilgisayardaki uygulamadır; PDF, ZIP yedeği, hikâye
+                sesi ve sözlük yalnız orada çalışır.
+              </Text>
+            </View>
+          )}
           {!!storageError && (
             <View accessibilityRole="alert" style={styles.errorBox}>
               <Text style={styles.errorText}>{storageError}</Text>

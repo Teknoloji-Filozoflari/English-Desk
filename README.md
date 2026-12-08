@@ -145,7 +145,7 @@ ZIP ile kurduysan yeni kaynak arşivini ayrı klasöre açıp Docker rehberindek
 
 - Yerel sunucu açıkken kayıtlı içerik ve çalışma akışları internet gerektirmez. Sunucusuz PWA, bulut hesabı veya otomatik cihaz senkronizasyonu yoktur.
 - Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır.
-- Android/iOS kaynakları ve JavaScript derlemeleri vardır; **hazır APK/IPA bulunmaz**. Native sürümde JSON paylaşımı vardır; PDF, ZIP/ses aktarımı ve ses oynatımı web ile sınırlıdır.
+- **Desteklenen platform Linux ve Windows bilgisayardaki yerel web uygulamasıdır.** Android/iOS kaynakları deneysel olarak duruyor ve yalnız JavaScript derlemesinin bozulmadığı denetlenir; **hazır APK/IPA bulunmaz, mobil sürüm desteklenmez ve yeni özellik almaz**. Native sürümde JSON paylaşımı vardır; PDF, ZIP/ses aktarımı, ses oynatımı ve sözlük yalnız bilgisayarda çalışır.
 - Anki uyumluluğu metin CSV/TSV aktarımıdır; **`.apkg` paketleri desteklenmez**.
 - Uygulamada hesap/giriş sistemi yoktur. Varsayılan Docker portu yalnız `127.0.0.1` üzerinden açılır; kişisel yerel kullanım içindir.
 
@@ -181,9 +181,9 @@ npm run test:e2e
 npm run check:native
 ```
 
-Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız Android/iOS JavaScript çıktılarını denetler; kurulabilir paket üretmez.
+Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız deneysel Android/iOS JavaScript çıktılarının bozulmadığını denetler; kurulabilir paket üretmez.
 
-20 Ekim 2026 yerel son kalite kontrolünde **221 birim/entegrasyon ve 158 masaüstü/mobil tarayıcı testi geçti**. TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
+8 Aralık 2026 son kalite kontrolünde **228 birim/entegrasyon ve 169 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 1 klavye testi mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
 
 GitHub **CI** workflow'u tip, birim, web/native derleme ve tarayıcı kontrollerini çalıştırır. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
 
