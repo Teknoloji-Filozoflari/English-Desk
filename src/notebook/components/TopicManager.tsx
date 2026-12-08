@@ -1,3 +1,4 @@
+import { theme } from "../../theme";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { validateTopics, type Topic } from "../../topics";
@@ -182,7 +183,9 @@ export function TopicManager({
                       }}
                       style={[styles.button, styles.dangerButton]}
                     >
-                      <Text style={[styles.buttonText, { color: "#a52a36" }]}>
+                      <Text
+                        style={[styles.buttonText, { color: theme.danger }]}
+                      >
                         Sil
                       </Text>
                     </Pressable>

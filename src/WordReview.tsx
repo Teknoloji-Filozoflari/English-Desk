@@ -1,3 +1,4 @@
+import { SpeakButton } from "./notebook/components/SpeakButton";
 import React, { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Word } from "./model";
@@ -5,6 +6,10 @@ import { isDue } from "./review";
 import { theme } from "./theme";
 import { useStudyClock } from "./notebook/hooks/useStudyClock";
 import { WordCardBack } from "./notebook/components/WordCardBack";
+import {
+  shortcutsAvailable,
+  useKeyboardShortcuts,
+} from "./notebook/hooks/useKeyboardShortcuts";
 
 export function WordReview({
   words,
@@ -39,6 +44,22 @@ export function WordReview({
       setSaving(false);
     }
   }
+  const shown = !!current && revealed === key;
+  useKeyboardShortcuts(
+    !current
+      ? {}
+      : shown
+        ? {
+            "1": () => void answer("again"),
+            "2": () => void answer("hard"),
+            "3": () => void answer("good"),
+          }
+        : {
+            Space: () => setRevealed(key),
+            Enter: () => setRevealed(key),
+          },
+    !disabled && !saving,
+  );
   return (
     <View style={styles.panel}>
       <Text style={styles.title}>Kelime tekrarı</Text>
@@ -48,7 +69,10 @@ export function WordReview({
       </Text>
       {current ? (
         <View style={styles.card}>
-          <Text style={styles.word}>{current.word}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Text style={styles.word}>{current.word}</Text>
+            <SpeakButton text={current.word} />
+          </View>
           {revealed !== key ? (
             <Pressable
               style={styles.button}
@@ -60,6 +84,11 @@ export function WordReview({
           ) : (
             <>
               <WordCardBack word={current} showWord={false} />
+              {shortcutsAvailable && (
+                <Text style={styles.hint}>
+                  Kısayollar: 1 Tekrar · 2 Zorlandım · 3 Bildim
+                </Text>
+              )}
               <View style={styles.actions}>
                 {(
                   [
@@ -121,5 +150,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: theme.accent,
   },
-  buttonText: { color: "#fff", fontWeight: "600" },
+  buttonText: { color: theme.onAccent, fontWeight: "600" },
 });

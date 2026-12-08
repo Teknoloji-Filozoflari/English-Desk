@@ -34,7 +34,11 @@ const fixture = () => ({
         { example: "Keep quiet.", translation: "Sessiz ol.", source: "PDF" },
       ],
       review: { due: 1800000000000, interval: 5, repetitions: 2 },
-      memorization: { addedOn: "2026-10-01", learnedOn: "2026-10-02", reviews: ["2026-10-03"] },
+      memorization: {
+        addedOn: "2026-10-01",
+        learnedOn: "2026-10-02",
+        reviews: ["2026-10-03"],
+      },
     },
   ],
   grammar: [],

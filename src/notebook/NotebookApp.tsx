@@ -2,11 +2,15 @@ import { removeGuideTopic, restoreGuideTopic } from "../grammar-guide";
 import { DEFAULT_EXAM_TOPICS, type Topic } from "../topics";
 import { examTopicId as resolveExamTopicId, removeExamTopic } from "../exams";
 import { BackupModal } from "./components/BackupModal";
+import { SnapshotModal } from "./components/SnapshotModal";
+import { useSnapshots } from "./hooks/useSnapshots";
+import { snapshotsSupported } from "../storage";
 import { useBackup } from "./hooks/useBackup";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
@@ -19,9 +23,8 @@ import { initialBrowserState, type BrowserState } from "../CollectionBrowser";
 import { ExamDesk } from "../ExamDesk";
 import { emptyExams } from "../exams";
 import type { ModalityTopic } from "../modality";
-import { sentenceAt, Story, Token, Word } from "../model";
+import type { Word } from "../model";
 import { reflowPdfText } from "../reading-text";
-import { normalizeWord } from "../word-enrichment";
 import type { TenseName } from "../tenses";
 import { EditorModal } from "./components/EditorModal";
 import { Navigation } from "./components/Navigation";
@@ -32,6 +35,7 @@ import { useNotebook } from "./hooks/useNotebook";
 import { useNotebookActions } from "./hooks/useNotebookActions";
 import { useNotebookEditor } from "./hooks/useNotebookEditor";
 import { useStoryImport } from "./hooks/useStoryImport";
+import { useReaderSelection } from "./hooks/useReaderSelection";
 import { useStudyView } from "./hooks/useStudyView";
 import { useWordEnrichment } from "./hooks/useWordEnrichment";
 import { GrammarScreen } from "./screens/GrammarScreen";
@@ -77,6 +81,7 @@ export function NotebookApp() {
     extraSenses,
     setExtraSenses,
     openEditor,
+    quickSaveWord,
     submitEditor,
   } = useNotebookEditor(dataRef, persist, enrichCards, setNotice, setFormError);
   const {
@@ -89,16 +94,13 @@ export function NotebookApp() {
   const backupController = useBackup(dataRef, commit, setNotice, () =>
     go("stories"),
   );
+  const snapshotController = useSnapshots(commit, setNotice);
   const { confirmation, setConfirmation, deleteItem } = useNotebookActions(
     dataRef,
     persist,
     setNotice,
     () => setStoryId(null),
   );
-  const [phraseMode, setPhraseMode] = useState(false);
-  const [phraseToWord, setPhraseToWord] = useState(false);
-  const [phraseStart, setPhraseStart] = useState<Token | null>(null);
-  const [sentenceMode, setSentenceMode] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const currentScrollY = useRef(0);
   const storyListScrollY = useRef(0);
@@ -222,93 +224,28 @@ export function NotebookApp() {
       ? reflowPdfText(story.text)
       : story.text
     : "";
-  function openStoryWord(selection: string, start: number, end: number) {
-    if (!story) return;
-    if (selection.length > 500) {
-      setNotice("Daha kısa bir ifade seç; en fazla 500 karakter.");
-      return;
-    }
-    const candidates = data.words.filter(
-      (word) => normalizeWord(word.word) === normalizeWord(selection),
-    );
-    const existing =
-      candidates.find(
-        (word) =>
-          word.storyId === story.id || word.storyIds?.includes(story.id),
-      ) ?? candidates[0];
-    const sentence = sentenceAt(readingText, start, end);
-    openEditor("words", existing, {
-      ...(!existing
-        ? {
-            word: selection,
-            level: "",
-            storyId: story.id,
-            example: sentence,
-            type: /\s/.test(selection) ? "phrase" : "",
-          }
-        : {}),
-      sourceStoryId: story.id,
-      sourceSentence: sentence,
-      sourceSelection: selection,
-    });
-  }
-  function pickToken(token: Token) {
-    if (!story) return;
-    let start = token.start,
-      end = token.end;
-    if (sentenceMode) {
-      setSentenceMode(false);
-      const selection = sentenceAt(readingText, start, end);
-      if (selection.length > 5000) {
-        setNotice("Daha kısa bir cümle seç.");
-        return;
-      }
-      openEditor("storyNotes", undefined, {
-        storyId: story.id,
-        selection,
-        title: selection.slice(0, 80),
-      });
-      return;
-    }
-    if (phraseMode) {
-      if (!phraseStart) {
-        setPhraseStart(token);
-        return;
-      }
-      start = Math.min(phraseStart.start, token.start);
-      end = Math.max(phraseStart.end, token.end);
-      setPhraseStart(null);
-      setPhraseMode(false);
-      const selection = readingText.slice(start, end).trim();
-      if (phraseToWord) {
-        openStoryWord(selection, start, end);
-        return;
-      }
-      if (selection.length > 5000) {
-        setNotice("Daha kısa bir ifade seç.");
-        return;
-      }
-      openEditor("storyNotes", undefined, {
-        storyId: story.id,
-        selection,
-        title: selection.slice(0, 80),
-      });
-      return;
-    }
-    const word = readingText.slice(start, end);
-    if (word.length > 500) {
-      setNotice("Daha kısa bir ifade seç; en fazla 500 karakter.");
-      return;
-    }
-    openStoryWord(word, start, end);
-  }
-  function openChapter(row: Story) {
-    setStoryId(row.id);
-    setPhraseMode(false);
-    setPhraseStart(null);
-    setSentenceMode(false);
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }
+  const {
+    phraseMode,
+    setPhraseMode,
+    quickSave,
+    setQuickSave,
+    setPhraseToWord,
+    phraseStart,
+    setPhraseStart,
+    sentenceMode,
+    setSentenceMode,
+    pickToken,
+    openChapter,
+  } = useReaderSelection({
+    story,
+    readingText,
+    words: data.words,
+    openEditor,
+    quickSaveWord,
+    setNotice,
+    setStoryId,
+    scrollToTop: () => scrollRef.current?.scrollTo({ y: 0, animated: false }),
+  });
   function wordCard(word: Word) {
     return (
       <Pressable
@@ -358,6 +295,7 @@ export function NotebookApp() {
           busy={busy}
           backup={backupController.backup}
           restore={backupController.restore}
+          snapshots={snapshotsSupported ? snapshotController.show : undefined}
         />
         <ScrollView
           ref={scrollRef}
@@ -400,9 +338,30 @@ export function NotebookApp() {
             </Text>
             <Text style={styles.topbarStatus}>● Kişisel kütüphane</Text>
           </View>
+          {Platform.OS !== "web" && (
+            <View style={styles.tip}>
+              <Text style={styles.tipText}>
+                Mobil sürüm deneyseldir ve desteklenmez. Desteklenen sürüm Linux
+                ve Windows bilgisayardaki uygulamadır; PDF, ZIP yedeği, hikâye
+                sesi ve sözlük yalnız orada çalışır.
+              </Text>
+            </View>
+          )}
           {!!storageError && (
             <View accessibilityRole="alert" style={styles.errorBox}>
               <Text style={styles.errorText}>{storageError}</Text>
+              {snapshotsSupported && (
+                <View style={styles.actions}>
+                  <Button
+                    secondary
+                    onPress={() => {
+                      void snapshotController.show();
+                    }}
+                  >
+                    Otomatik kopyalardan geri dön
+                  </Button>
+                </View>
+              )}
             </View>
           )}
           {!!importError && (
@@ -529,6 +488,8 @@ export function NotebookApp() {
               deleteItem={deleteItem}
               openChapter={openChapter}
               pickToken={pickToken}
+              quickSave={quickSave}
+              setQuickSave={setQuickSave}
               wordCard={wordCard}
             />
           )}
@@ -676,6 +637,7 @@ export function NotebookApp() {
         </View>
       )}
       <BackupModal controller={backupController} data={data} disabled={busy} />
+      <SnapshotModal controller={snapshotController} />
       <EditorModal
         editor={editor}
         grammarTopics={data.grammarTopics ?? []}

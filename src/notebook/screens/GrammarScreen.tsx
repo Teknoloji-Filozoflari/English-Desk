@@ -279,7 +279,7 @@ const s = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 1.5,
   },
-  title: { color: "#fff", fontSize: 28, fontWeight: "700" },
+  title: { color: theme.onAccent, fontSize: 28, fontWeight: "700" },
   description: { color: "#DBDFE6", fontSize: 14, lineHeight: 21 },
   body: { padding: 16, gap: 16 },
   note: {

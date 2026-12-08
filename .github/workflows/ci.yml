@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Run tests
         run: npm test
 
@@ -38,7 +41,7 @@ jobs:
       - name: Build web application
         run: npm run build:web
 
-      - name: Check Android and iOS JavaScript bundles (not installable packages)
+      - name: Check experimental Android and iOS JavaScript bundles (not installable packages)
         run: npm run check:native
         env:
           EXPO_OFFLINE: "1"

@@ -1,3 +1,4 @@
+import { SpeakButton } from "./SpeakButton";
 import { useState } from "react";
 import {
   Modal,
@@ -64,7 +65,12 @@ export function WordDetailsModal({
               {selectedWord?.levelSource?.includes("Tahmini") && (
                 <Text style={styles.meta}>{"Tahmini seviye"}</Text>
               )}
-              <Text style={styles.detailTitle}>{selectedWord?.word}</Text>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+              >
+                <Text style={styles.detailTitle}>{selectedWord?.word}</Text>
+                {!!selectedWord && <SpeakButton text={selectedWord.word} />}
+              </View>
             </View>
             <Pressable
               accessibilityRole="button"

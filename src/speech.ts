@@ -1,0 +1,10 @@
+import * as Speech from "expo-speech";
+
+// Pronunciation with the device's own English voice; nothing is sent online.
+export const speechAvailable = () => true;
+export function speak(text: string) {
+  const value = text.trim();
+  if (!value) return;
+  Speech.stop();
+  Speech.speak(value, { language: "en-US", rate: 0.9 });
+}

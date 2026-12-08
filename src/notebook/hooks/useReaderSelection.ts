@@ -1,0 +1,149 @@
+import { useState } from "react";
+import { sentenceAt, type Story, type Token, type Word } from "../../model";
+import { normalizeWord } from "../../word-enrichment";
+import type { Editor } from "../types";
+
+// Word, phrase and sentence picking in the story reader.
+export function useReaderSelection({
+  story,
+  readingText,
+  words,
+  openEditor,
+  quickSaveWord,
+  setNotice,
+  setStoryId,
+  scrollToTop,
+}: {
+  story: Story | undefined;
+  readingText: string;
+  words: Word[];
+  openEditor: (
+    kind: Editor["kind"],
+    row?: Word,
+    preset?: Record<string, string>,
+  ) => void;
+  quickSaveWord: (preset: Record<string, string>) => Promise<boolean>;
+  setNotice: (message: string) => void;
+  setStoryId: (id: string) => void;
+  scrollToTop: () => void;
+}) {
+  const [phraseMode, setPhraseMode] = useState(false);
+  const [quickSave, setQuickSave] = useState(false);
+  const [phraseToWord, setPhraseToWord] = useState(false);
+  const [phraseStart, setPhraseStart] = useState<Token | null>(null);
+  const [sentenceMode, setSentenceMode] = useState(false);
+  function openStoryWord(selection: string, start: number, end: number) {
+    if (!story) return;
+    if (selection.length > 500) {
+      setNotice("Daha kısa bir ifade seç; en fazla 500 karakter.");
+      return;
+    }
+    const candidates = words.filter(
+      (word) => normalizeWord(word.word) === normalizeWord(selection),
+    );
+    const existing =
+      candidates.find(
+        (word) =>
+          word.storyId === story.id || word.storyIds?.includes(story.id),
+      ) ?? candidates[0];
+    const sentence = sentenceAt(readingText, start, end);
+    if (quickSave && !existing) {
+      void quickSaveWord({
+        word: selection,
+        level: "",
+        storyId: story.id,
+        example: sentence,
+        type: /\s/.test(selection) ? "phrase" : "",
+        sourceStoryId: story.id,
+        sourceSentence: sentence,
+        sourceSelection: selection,
+      });
+      return;
+    }
+    openEditor("words", existing, {
+      ...(!existing
+        ? {
+            word: selection,
+            level: "",
+            storyId: story.id,
+            example: sentence,
+            type: /\s/.test(selection) ? "phrase" : "",
+          }
+        : {}),
+      sourceStoryId: story.id,
+      sourceSentence: sentence,
+      sourceSelection: selection,
+    });
+  }
+  function pickToken(token: Token) {
+    if (!story) return;
+    let start = token.start,
+      end = token.end;
+    if (sentenceMode) {
+      setSentenceMode(false);
+      const selection = sentenceAt(readingText, start, end);
+      if (selection.length > 5000) {
+        setNotice("Daha kısa bir cümle seç.");
+        return;
+      }
+      openEditor("storyNotes", undefined, {
+        storyId: story.id,
+        selection,
+        title: selection.slice(0, 80),
+      });
+      return;
+    }
+    if (phraseMode) {
+      if (!phraseStart) {
+        setPhraseStart(token);
+        return;
+      }
+      start = Math.min(phraseStart.start, token.start);
+      end = Math.max(phraseStart.end, token.end);
+      setPhraseStart(null);
+      setPhraseMode(false);
+      const selection = readingText.slice(start, end).trim();
+      if (phraseToWord) {
+        openStoryWord(selection, start, end);
+        return;
+      }
+      if (selection.length > 5000) {
+        setNotice("Daha kısa bir ifade seç.");
+        return;
+      }
+      openEditor("storyNotes", undefined, {
+        storyId: story.id,
+        selection,
+        title: selection.slice(0, 80),
+      });
+      return;
+    }
+    const word = readingText.slice(start, end);
+    if (word.length > 500) {
+      setNotice("Daha kısa bir ifade seç; en fazla 500 karakter.");
+      return;
+    }
+    openStoryWord(word, start, end);
+  }
+  function openChapter(row: Story) {
+    setStoryId(row.id);
+    setPhraseMode(false);
+    setPhraseStart(null);
+    setSentenceMode(false);
+    scrollToTop();
+  }
+  return {
+    phraseMode,
+    setPhraseMode,
+    quickSave,
+    setQuickSave,
+    phraseToWord,
+    setPhraseToWord,
+    phraseStart,
+    setPhraseStart,
+    sentenceMode,
+    setSentenceMode,
+    pickToken,
+    openChapter,
+  };
+}

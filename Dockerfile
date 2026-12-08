@@ -39,4 +39,4 @@ USER node
 EXPOSE 8081
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \
   CMD ["node", "scripts/docker-healthcheck.mjs"]
-CMD ["node", "--use-system-ca", "scripts/serve.mjs"]
+CMD ["node", "--use-system-ca", "--disable-warning=ExperimentalWarning", "scripts/serve.mjs"]

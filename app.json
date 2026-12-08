@@ -4,7 +4,7 @@
     "slug": "english-desk",
     "version": "0.2.0",
     "orientation": "default",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": true

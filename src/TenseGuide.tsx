@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 1.5,
   },
-  title: { color: "#FFFFFF", fontSize: 28, fontWeight: "700" },
+  title: { color: theme.onAccent, fontSize: 28, fontWeight: "700" },
   description: { color: "#DBDFE6", fontSize: 14, lineHeight: 21 },
   body: { padding: 16, gap: 22 },
   group: { gap: 8 },
@@ -285,5 +285,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: theme.accent,
   },
-  addButtonText: { color: "#fff", fontSize: 14, fontWeight: "600" },
+  addButtonText: { color: theme.onAccent, fontSize: 14, fontWeight: "600" },
 });

@@ -373,3 +373,41 @@ test("midnight refreshes daily counts and empty data never shows fabricated succ
     page.getByLabel("Kaydedilmiş sınav süresi", { exact: true }),
   ).toHaveText("0 dk 0 sn");
 });
+test("the answer chart and a weak-word mini quiz work without changing review dates", async ({
+  page,
+  request,
+}) => {
+  const d = fixture();
+  for (const [id, meaning] of [
+    ["quiet", "sessiz"],
+    ["garden", "bahçe"],
+    ["river", "nehir"],
+  ])
+    d.words.push({
+      id,
+      word: id,
+      meaning,
+      type: "noun",
+      synonyms: "",
+      antonyms: "",
+      example: "",
+      translation: "",
+      storyId: "",
+    });
+  await seed(request, d);
+  const before = await read(request);
+  await page.reload();
+  await progress(page);
+  await expect(
+    page.getByLabel("2026-10-19 cevap başarısı: 1/4 doğru", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Zayıf kelimelerle mini sınav (1 soru)" })
+    .click();
+  await expect(page.getByLabel("Mini sınav sorusu")).toHaveText("remember");
+  await page.getByRole("button", { name: "hatırlamak", exact: true }).click();
+  await expect(page.getByText("Doğru.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Sonucu gör", exact: true }).click();
+  await expect(page.getByText("Mini sınav bitti: 1/1 doğru")).toBeVisible();
+  expect((await read(request)).words).toEqual(before.words);
+});

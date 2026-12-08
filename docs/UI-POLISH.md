@@ -1,4 +1,4 @@
-﻿# FAZ 8 — Mevcut arayüzün iyileştirilmesi
+# FAZ 8 — Mevcut arayüzün iyileştirilmesi
 
 ## İnceleme ve korunan tasarım
 

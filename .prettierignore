@@ -1,0 +1,11 @@
+node_modules/
+dist/
+native-bundles/
+data/
+.runtime/
+.venv/
+playwright-report/
+test-results/
+resources/
+package-lock.json
+*.md

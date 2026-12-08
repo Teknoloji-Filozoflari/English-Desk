@@ -31,7 +31,7 @@ export function useNotebook(
       .catch((error) => {
         if (active)
           setStorageError(
-            `Kayıtlar okunamadı: ${errorMessage(error)} Mevcut verilerin üzerine yazılmadı. Yedekten geri yükleyebilirsin.`,
+            `Kayıtlar okunamadı: ${errorMessage(error)} Mevcut verilerin üzerine yazılmadı. Otomatik kopyalardan veya yedekten geri dönebilirsin.`,
           );
       })
       .finally(() => {

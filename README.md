@@ -78,8 +78,16 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap ve cümleden boşluk doldurma modlarıyla çalış.                                        |
 | **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap.                                 |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
-| **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; doğru cevap oranını, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör. |
+| **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz. |
 | **Aktarım**         | CSV/TSV dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV veya Anki metni olarak dışa aktar.                                      |
+
+### Tek tıkla kelime ve telaffuz
+
+Okurken **⚡ Tek tıkla kaydet** açıkken bir kelimeye dokunmak onu cümlesiyle birlikte hemen kartlarına ekler; bilgisayardaki sürümde anlamı sözlükten doldurulur. Kartlardaki 🔊 düğmesi kelimeyi cihazın kendi İngilizce sesiyle okur (tarayıcıda Web Speech, telefonda expo-speech).
+
+### Tema ve kısayollar
+
+Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş yapar; Sistem seçiliyken bilgisayarının ayarı izlenir. Kelime testlerinde ve **Tekrar et** alanında kartı **Boşluk** veya **Enter** ile çevirir, cevabı **1** (hatırlamadım), **2** (zorlandım) veya **3** (hatırladım) ile kaydedersin.
 
 ### İlk çalışma günün
 
@@ -102,13 +110,15 @@ Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hik
 
 | Kayıt                                       | Nerede tutulur?                                                |
 | ------------------------------------------- | -------------------------------------------------------------- |
-| Defter, çalışma geçmişi, hedefler, sınavlar | Docker'da `notebook-data` volume'ü → `/app/data/notebook.json` |
-| Önceki otomatik defter sürümleri            | Aynı volume içinde `/app/data/backups/`                        |
+| Defter, çalışma geçmişi, hedefler, sınavlar | Docker'da `notebook-data` volume'ü → `/app/data/notebook.sqlite`|
+| Önceki otomatik defter sürümleri            | Aynı volume içinde `/app/data/backups/` (son 50 + son 30 gün)  |
 | Hikâye sesleri                              | Aynı volume içinde `/app/data/story-audio/`                    |
 | İsteğe bağlı çeviri ortamı                  | `translation-runtime` ve `translation-python` volume'leri      |
 | Docker dışında yerel web                    | Proje klasöründeki `data/` dizini                              |
 
 `docker compose down` verileri korur. **`docker compose down -v` volume'leri ve kayıtları siler; normal durdurma veya güncellemede kullanma.** Docker kurulumu yeni bir defter açıyorsa eski kurulumundan tam ZIP yedeği alıp geri yükle.
+
+Defter `data/notebook.sqlite` SQLite veritabanında tutulur; her kayıtta yalnız değişen kartlar yazılır. Önceki sürümden kalan `notebook.json` ilk kayıtta otomatik taşınır ve `notebook.pre-sqlite.json` adıyla korunur. Defter değişmeden önce en fazla 10 dakikada bir (geri yüklemelerden önce her zaman) JSON kopyası alınır; son 50 kopya ve son 30 günün her günü için bir kopya saklanır. **Otomatik kopyalar** bağlantısından istediğin kopyaya dönebilirsin; defter dosyası bozulursa da aynı ekran açılır ve bozuk dosya `backups/corrupt-…` adıyla korunur.
 
 CSV/TSV kelime aktarımı tam yedek değildir; çalışma geçmişi, sınav sonuçları ve sesler için JSON/ZIP kullan. ZIP sınırı 2 GB, JSON içeriği sınırı 20 MB'dır. Yedekler şifrelenmez. İçe aktarma önizleme ve onay olmadan mevcut kayıtları topluca değiştirmez.
 
@@ -135,7 +145,7 @@ ZIP ile kurduysan yeni kaynak arşivini ayrı klasöre açıp Docker rehberindek
 
 - Yerel sunucu açıkken kayıtlı içerik ve çalışma akışları internet gerektirmez. Sunucusuz PWA, bulut hesabı veya otomatik cihaz senkronizasyonu yoktur.
 - Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır.
-- Android/iOS kaynakları ve JavaScript derlemeleri vardır; **hazır APK/IPA bulunmaz**. Native sürümde JSON paylaşımı vardır; PDF, ZIP/ses aktarımı ve ses oynatımı web ile sınırlıdır.
+- **Desteklenen platform Linux ve Windows bilgisayardaki yerel web uygulamasıdır.** Android/iOS kaynakları deneysel olarak duruyor ve yalnız JavaScript derlemesinin bozulmadığı denetlenir; **hazır APK/IPA bulunmaz, mobil sürüm desteklenmez ve yeni özellik almaz**. Native sürümde JSON paylaşımı vardır; PDF, ZIP/ses aktarımı, ses oynatımı ve sözlük yalnız bilgisayarda çalışır.
 - Anki uyumluluğu metin CSV/TSV aktarımıdır; **`.apkg` paketleri desteklenmez**.
 - Uygulamada hesap/giriş sistemi yoktur. Varsayılan Docker portu yalnız `127.0.0.1` üzerinden açılır; kişisel yerel kullanım içindir.
 
@@ -155,7 +165,7 @@ npm run build:web
 npm run preview
 ```
 
-**http://127.0.0.1:8081** adresini aç. Expo geliştirme sunucusu (`npm run web`) tek başına dosya kayıt ve ZIP API'sini sağlamaz; bunlar için `npm run preview` gerekir.
+**http://127.0.0.1:8081** adresini aç. 8081 doluysa başlatıcıyı veya `npm run preview` komutunu `ENGLISH_DESK_LISTEN_PORT=8091` ortam değişkeniyle çalıştır; başlatıcı ve yardımcı betikler bu portu kullanır. Expo geliştirme sunucusu (`npm run web`) tek başına dosya kayıt ve ZIP API'sini sağlamaz; bunlar için `npm run preview` gerekir.
 
 [Yeni bilgisayara kurulum](YENI-PC-KURULUM.txt) · [Sözlük ve çeviri](SOZLUK-VE-CEVIRI.md)
 
@@ -171,9 +181,9 @@ npm run test:e2e
 npm run check:native
 ```
 
-Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız Android/iOS JavaScript çıktılarını denetler; kurulabilir paket üretmez.
+Derleme ve uçtan uca testleri sırayla çalıştır. Kurulu Chrome için PowerShell'de `$env:PLAYWRIGHT_CHANNEL = 'chrome'` ayarla. `check:native` yalnız deneysel Android/iOS JavaScript çıktılarının bozulmadığını denetler; kurulabilir paket üretmez.
 
-20 Ekim 2026 yerel son kalite kontrolünde **221 birim/entegrasyon ve 158 masaüstü/mobil tarayıcı testi geçti**. TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
+8 Aralık 2026 son kalite kontrolünde **228 birim/entegrasyon ve 169 masaüstü/mobil tarayıcı testi geçti** (yalnız masaüstüne özgü 1 klavye testi mobilde atlanır). TypeScript, web ve native JavaScript derlemeleri başarılıydı. Fiziksel cihaz testi yapılmadı. Ayrıntılar ve bilinen eksikler: [teslim raporu](docs/DELIVERY-REPORT.md).
 
 GitHub **CI** workflow'u tip, birim, web/native derleme ve tarayıcı kontrollerini çalıştırır. **Docker** workflow'u imajı derler; yerel API, veri volume'ü, yeniden oluşturma ve yedekleme testlerinden sonra yeni sürümün amd64 arşivini yayımlar. Yayımlanan sürüm tekrar yazılmaz; yeni yayın için uygulama sürümü artırılır.
 

@@ -1,3 +1,8 @@
+import { SpeakButton } from "../components/SpeakButton";
+import {
+  shortcutsAvailable,
+  useKeyboardShortcuts,
+} from "../hooks/useKeyboardShortcuts";
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Notebook, Word } from "../../model";
@@ -65,7 +70,7 @@ export function WordPracticeScreen({
               reset();
             }}
           >
-            <Text style={[s.hint, mode === key && { color: "#fff" }]}>
+            <Text style={[s.hint, mode === key && { color: theme.onAccent }]}>
               {label}
             </Text>
           </Pressable>
@@ -192,6 +197,24 @@ function PracticeCard({
   const written = mode === "written" || mode === "cloze";
   const prompt =
     cloze?.sentence ?? (actualDirection === "tr-en" ? word.meaning : word.word);
+  const ready = !disabled && !saving;
+  useKeyboardShortcuts(
+    feedback === null
+      ? written
+        ? {}
+        : {
+            Space: () => setFeedback("revealed"),
+            Enter: () => setFeedback("revealed"),
+          }
+      : feedback === "incorrect"
+        ? { "1": () => void commit("again") }
+        : {
+            "1": () => void commit("again"),
+            "2": () => void commit("hard"),
+            "3": () => void commit("good"),
+          },
+    ready,
+  );
   async function commit(outcome: PracticeOutcome) {
     if (disabled || lock.current) return;
     lock.current = true;
@@ -212,9 +235,18 @@ function PracticeCard({
             ? "Türkçe anlamını hafızandan bul."
             : "İngilizce kelimeyi hafızandan üret."}
       </Text>
-      <Text selectable accessibilityLabel="Test sorusu" style={s.prompt}>
-        {prompt}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <Text
+          selectable
+          accessibilityLabel="Test sorusu"
+          style={[s.prompt, { flexShrink: 1 }]}
+        >
+          {prompt}
+        </Text>
+        {actualDirection === "en-tr" && !cloze && (
+          <SpeakButton text={word.word} />
+        )}
+      </View>
       {mode === "cloze" && !feedback && contexts.length > 1 && (
         <View style={s.row}>
           {contexts.map((context, index) => (
@@ -274,9 +306,17 @@ function PracticeCard({
               </Button>
             </>
           ) : (
-            <Button disabled={disabled} onPress={() => setFeedback("revealed")}>
-              {mode === "classic" ? "Kartı çevir" : "Cevabı göster"}
-            </Button>
+            <>
+              <Button
+                disabled={disabled}
+                onPress={() => setFeedback("revealed")}
+              >
+                {mode === "classic" ? "Kartı çevir" : "Cevabı göster"}
+              </Button>
+              {shortcutsAvailable && (
+                <Text style={s.hint}>Kısayol: Boşluk veya Enter</Text>
+              )}
+            </>
           )}
         </>
       ) : (
@@ -317,6 +357,13 @@ function PracticeCard({
               ? "Hatırlamadığın kelime beklemeye devam eder. Hatırladıysan bu ezber adımı bir kez kaydedilir."
               : "Cevabını kaydettiğinde mevcut Tekrar et aralığı uygulanır."}
           </Text>
+          {shortcutsAvailable && (
+            <Text style={s.hint}>
+              {feedback === "incorrect"
+                ? "Kısayol: 1 sonraki karta geçer."
+                : "Kısayollar: 1 Hatırlamadım · 2 Zorlandım · 3 Hatırladım"}
+            </Text>
+          )}
           {feedback === "incorrect" ? (
             <Button
               disabled={disabled || saving}
