@@ -103,12 +103,14 @@ Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hik
 | Kayıt                                       | Nerede tutulur?                                                |
 | ------------------------------------------- | -------------------------------------------------------------- |
 | Defter, çalışma geçmişi, hedefler, sınavlar | Docker'da `notebook-data` volume'ü → `/app/data/notebook.json` |
-| Önceki otomatik defter sürümleri            | Aynı volume içinde `/app/data/backups/`                        |
+| Önceki otomatik defter sürümleri            | Aynı volume içinde `/app/data/backups/` (son 50 + son 30 gün)  |
 | Hikâye sesleri                              | Aynı volume içinde `/app/data/story-audio/`                    |
 | İsteğe bağlı çeviri ortamı                  | `translation-runtime` ve `translation-python` volume'leri      |
 | Docker dışında yerel web                    | Proje klasöründeki `data/` dizini                              |
 
 `docker compose down` verileri korur. **`docker compose down -v` volume'leri ve kayıtları siler; normal durdurma veya güncellemede kullanma.** Docker kurulumu yeni bir defter açıyorsa eski kurulumundan tam ZIP yedeği alıp geri yükle.
+
+Her kayıttan önce defterin otomatik bir kopyası alınır; son 50 kopya ve son 30 günün her günü için bir kopya saklanır. **Otomatik kopyalar** bağlantısından istediğin kopyaya dönebilirsin; defter dosyası bozulursa da aynı ekran açılır ve bozuk dosya `backups/corrupt-…json` olarak korunur.
 
 CSV/TSV kelime aktarımı tam yedek değildir; çalışma geçmişi, sınav sonuçları ve sesler için JSON/ZIP kullan. ZIP sınırı 2 GB, JSON içeriği sınırı 20 MB'dır. Yedekler şifrelenmez. İçe aktarma önizleme ve onay olmadan mevcut kayıtları topluca değiştirmez.
 

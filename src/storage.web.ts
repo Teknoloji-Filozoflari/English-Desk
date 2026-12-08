@@ -51,3 +51,34 @@ export function acceptSavedNotebook(result: {
   revision = result.revision;
   return checked;
 }
+
+export type NotebookSnapshot = { id: string; createdAt: string; size: number };
+export const snapshotsSupported = true;
+export async function listSnapshots(): Promise<NotebookSnapshot[]> {
+  let response: Response;
+  try {
+    response = await fetch("/api/notebook/snapshots", { cache: "no-store" });
+  } catch {
+    throw new Error("Yerel kayıt sunucusuna ulaşılamadı.");
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok)
+    throw new Error(result.error ?? "Otomatik kopyalar okunamadı.");
+  return result.snapshots ?? [];
+}
+export async function restoreSnapshot(id: string): Promise<Notebook> {
+  let response: Response;
+  try {
+    response = await fetch("/api/notebook/snapshots/restore", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, revision }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error("Yerel kayıt sunucusuna ulaşılamadı.");
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error ?? "Kopya geri yüklenemedi.");
+  return acceptSavedNotebook(result);
+}

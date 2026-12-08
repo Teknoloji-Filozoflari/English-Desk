@@ -2,6 +2,9 @@ import { removeGuideTopic, restoreGuideTopic } from "../grammar-guide";
 import { DEFAULT_EXAM_TOPICS, type Topic } from "../topics";
 import { examTopicId as resolveExamTopicId, removeExamTopic } from "../exams";
 import { BackupModal } from "./components/BackupModal";
+import { SnapshotModal } from "./components/SnapshotModal";
+import { useSnapshots } from "./hooks/useSnapshots";
+import { snapshotsSupported } from "../storage";
 import { useBackup } from "./hooks/useBackup";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -89,6 +92,7 @@ export function NotebookApp() {
   const backupController = useBackup(dataRef, commit, setNotice, () =>
     go("stories"),
   );
+  const snapshotController = useSnapshots(commit, setNotice);
   const { confirmation, setConfirmation, deleteItem } = useNotebookActions(
     dataRef,
     persist,
@@ -358,6 +362,7 @@ export function NotebookApp() {
           busy={busy}
           backup={backupController.backup}
           restore={backupController.restore}
+          snapshots={snapshotsSupported ? snapshotController.show : undefined}
         />
         <ScrollView
           ref={scrollRef}
@@ -403,6 +408,18 @@ export function NotebookApp() {
           {!!storageError && (
             <View accessibilityRole="alert" style={styles.errorBox}>
               <Text style={styles.errorText}>{storageError}</Text>
+              {snapshotsSupported && (
+                <View style={styles.actions}>
+                  <Button
+                    secondary
+                    onPress={() => {
+                      void snapshotController.show();
+                    }}
+                  >
+                    Otomatik kopyalardan geri dön
+                  </Button>
+                </View>
+              )}
             </View>
           )}
           {!!importError && (
@@ -676,6 +693,7 @@ export function NotebookApp() {
         </View>
       )}
       <BackupModal controller={backupController} data={data} disabled={busy} />
+      <SnapshotModal controller={snapshotController} />
       <EditorModal
         editor={editor}
         grammarTopics={data.grammarTopics ?? []}

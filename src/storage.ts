@@ -11,3 +11,13 @@ export async function saveNotebook(notebook: Notebook): Promise<void> {
   const checked = validateNotebook(notebook);
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
 }
+
+export type NotebookSnapshot = { id: string; createdAt: string; size: number };
+// Automatic copies are kept by the local web server only.
+export const snapshotsSupported = false;
+export async function listSnapshots(): Promise<NotebookSnapshot[]> {
+  return [];
+}
+export async function restoreSnapshot(_id: string): Promise<Notebook> {
+  throw new Error('Otomatik kopyalar yalnız bilgisayardaki yerel web sürümünde tutulur.');
+}

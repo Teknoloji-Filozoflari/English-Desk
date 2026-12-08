@@ -31,6 +31,7 @@ type Props = {
   busy: boolean;
   backup: () => void;
   restore: () => void;
+  snapshots?: () => void;
 };
 export function Navigation({
   desktop,
@@ -53,6 +54,7 @@ export function Navigation({
   busy,
   backup,
   restore,
+  snapshots,
 }: Props) {
   const grammarItems = [
     {
@@ -226,6 +228,16 @@ export function Navigation({
         >
           <Text style={styles.footerLink}>↙ Yedekten geri yükle</Text>
         </Pressable>
+        {snapshots && (
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={snapshots}
+            style={styles.textButton}
+          >
+            <Text style={styles.footerLink}>⟲ Otomatik kopyalar</Text>
+          </Pressable>
+        )}
         {desktop && (
           <Text style={styles.storageHint}>
             {Platform.OS === "web"

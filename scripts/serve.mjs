@@ -177,6 +177,54 @@ export function createNotebookServer({
         }
         return;
       }
+      if (req.url?.startsWith("/api/notebook/snapshots")) {
+        const send = (status, body) => {
+          res.writeHead(status, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          res.end(JSON.stringify(body));
+        };
+        if (!allowRequest(req)) {
+          send(403, { error: "Yalnızca yerel uygulama erişebilir." });
+          return;
+        }
+        try {
+          if (req.url === "/api/notebook/snapshots" && req.method === "GET") {
+            send(200, { snapshots: await store.listSnapshots() });
+            return;
+          }
+          if (
+            req.url !== "/api/notebook/snapshots/restore" ||
+            req.method !== "POST"
+          ) {
+            send(405, { error: "Desteklenmeyen işlem." });
+            return;
+          }
+          if (!req.headers["content-type"]?.startsWith("application/json")) {
+            send(415, { error: "JSON gerekli." });
+            return;
+          }
+          const chunks = [];
+          let size = 0;
+          for await (const chunk of req) {
+            size += chunk.length;
+            if (size > 4000) {
+              send(413, { error: "İstek çok uzun." });
+              return;
+            }
+            chunks.push(chunk);
+          }
+          const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          send(
+            200,
+            await store.restoreSnapshot(body?.id, body?.revision ?? null),
+          );
+        } catch (error) {
+          send(error.status ?? 400, { error: error.message });
+        }
+        return;
+      }
       if (req.url === "/api/notebook") {
         if (!allowRequest(req)) {
           res.writeHead(403);
