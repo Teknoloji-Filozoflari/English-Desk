@@ -37,6 +37,8 @@ type Props = {
   backup: () => void;
   restore: () => void;
   snapshots?: () => void;
+  translationSetup?: () => void;
+  translationInstalling?: boolean;
 };
 const themeLabels: Record<ThemePreference, string> = {
   system: "Sistem",
@@ -70,6 +72,8 @@ export function Navigation({
   backup,
   restore,
   snapshots,
+  translationSetup,
+  translationInstalling = false,
 }: Props) {
   const grammarItems = [
     {
@@ -263,6 +267,19 @@ export function Navigation({
             style={styles.textButton}
           >
             <Text style={styles.footerLink}>⟲ Otomatik kopyalar</Text>
+          </Pressable>
+        )}
+        {translationSetup && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={translationSetup}
+            style={styles.textButton}
+          >
+            <Text style={styles.footerLink}>
+              {translationInstalling
+                ? "⇣ Türkçe çeviri kuruluyor…"
+                : "⇣ Türkçe çeviriyi kur"}
+            </Text>
           </Pressable>
         )}
         {desktop && (

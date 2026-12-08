@@ -4,6 +4,8 @@ import { examTopicId as resolveExamTopicId, removeExamTopic } from "../exams";
 import { BackupModal } from "./components/BackupModal";
 import { SnapshotModal } from "./components/SnapshotModal";
 import { useSnapshots } from "./hooks/useSnapshots";
+import { TranslationSetupModal } from "./components/TranslationSetupModal";
+import { useTranslationSetup } from "./hooks/useTranslationSetup";
 import { snapshotsSupported } from "../storage";
 import { useBackup } from "./hooks/useBackup";
 import { useEffect, useRef, useState } from "react";
@@ -95,6 +97,7 @@ export function NotebookApp() {
     go("stories"),
   );
   const snapshotController = useSnapshots(commit, setNotice);
+  const translationSetup = useTranslationSetup(setNotice);
   const { confirmation, setConfirmation, deleteItem } = useNotebookActions(
     dataRef,
     persist,
@@ -296,6 +299,10 @@ export function NotebookApp() {
           backup={backupController.backup}
           restore={backupController.restore}
           snapshots={snapshotsSupported ? snapshotController.show : undefined}
+          translationSetup={
+            translationSetup.needed ? translationSetup.show : undefined
+          }
+          translationInstalling={!!translationSetup.status?.installing}
         />
         <ScrollView
           ref={scrollRef}
@@ -638,6 +645,7 @@ export function NotebookApp() {
       )}
       <BackupModal controller={backupController} data={data} disabled={busy} />
       <SnapshotModal controller={snapshotController} />
+      <TranslationSetupModal controller={translationSetup} />
       <EditorModal
         editor={editor}
         grammarTopics={data.grammarTopics ?? []}

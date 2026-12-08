@@ -48,7 +48,16 @@ try {
   assert.equal(saved, 200);
   const files = await readdir(join(profile, "data"));
   assert.ok(files.includes("notebook.sqlite"), files.join(", "));
-  console.log(`Masaüstü uygulaması açıldı (${url.origin}), kayıt yazıldı.`);
+  const translation = await page.evaluate(async () =>
+    (await fetch("/api/translation/status")).json(),
+  );
+  assert.equal(translation.ready, false);
+  assert.equal(translation.installing, false);
+  await page.getByRole("button", { name: /Türkçe çeviriyi kur/ }).click();
+  await page.getByRole("button", { name: "Kurulumu başlat" }).waitFor();
+  console.log(
+    `Masaüstü uygulaması açıldı (${url.origin}), kayıt yazıldı, çeviri kurulumu açılıyor.`,
+  );
 } finally {
   await app.close();
   await rm(profile, { recursive: true, force: true });

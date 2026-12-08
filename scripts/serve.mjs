@@ -10,10 +10,27 @@ import { dataDirectory } from "./paths.mjs";
 import { lookupWord } from "./dictionary.mjs";
 import { createBackupApi } from "./backup-api.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
+import { createTranslationInstaller } from "./translation-setup.mjs";
+
+// Keeps the end of the installer's output so a failure can be diagnosed from the
+// server console without sending local paths to the page.
+function installLog() {
+  let tail = "";
+  const log = (text) => {
+    tail = (tail + text).slice(-4000);
+  };
+  log.failed = (message) =>
+    console.error(`Türkçe çeviri kurulamadı: ${message}\n${tail}`);
+  return log;
+}
 export function createNotebookServer({
   directory = dataDirectory(),
   port = 8081,
   origins = [`http://127.0.0.1:${port}`],
+  translationInstaller = createTranslationInstaller({
+    onFinished: stopTranslation,
+    log: installLog(),
+  }),
 } = {}) {
   let activeLookups = 0;
   const host = new URL(origins[0]).host;
@@ -176,6 +193,34 @@ export function createNotebookServer({
         } finally {
           activeLookups--;
         }
+        return;
+      }
+      if (req.url?.startsWith("/api/translation/")) {
+        const send = (status, body) => {
+          res.writeHead(status, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          res.end(JSON.stringify(body));
+        };
+        if (!allowRequest(req)) {
+          send(403, { error: "Yalnızca yerel uygulama erişebilir." });
+          return;
+        }
+        if (req.url === "/api/translation/status" && req.method === "GET") {
+          send(200, await translationInstaller.status());
+          return;
+        }
+        if (req.url === "/api/translation/install" && req.method === "POST") {
+          try {
+            void translationInstaller.start();
+            send(202, await translationInstaller.status());
+          } catch (error) {
+            send(400, { error: error.message });
+          }
+          return;
+        }
+        send(405, { error: "Desteklenmeyen işlem." });
         return;
       }
       if (req.url?.startsWith("/api/notebook/snapshots")) {

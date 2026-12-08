@@ -7,7 +7,10 @@
     "buildResources": "desktop"
   },
   "files": ["**/*", "!node_modules${/*}"],
-  "asarUnpack": ["scripts/translate_worker.py"],
+  "asarUnpack": [
+    "scripts/translate_worker.py",
+    "scripts/translation-requirements.txt"
+  ],
   "artifactName": "English-Desk-${version}-${os}-${arch}.${ext}",
   "linux": {
     "target": ["AppImage", "deb", "rpm", "pacman"],

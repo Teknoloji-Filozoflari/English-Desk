@@ -4,10 +4,11 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-os.environ['ARGOS_PACKAGES_DIR'] = str(root / '.runtime' / 'argos' / 'packages')
-os.environ['XDG_DATA_HOME'] = str(root / '.runtime' / 'argos' / 'data')
-os.environ['XDG_CACHE_HOME'] = str(root / '.runtime' / 'argos' / 'cache')
-os.environ['XDG_CONFIG_HOME'] = str(root / '.runtime' / 'argos' / 'config')
+argos = Path(os.environ.get('ENGLISH_DESK_ARGOS_DIR') or root / '.runtime' / 'argos')
+os.environ['ARGOS_PACKAGES_DIR'] = str(argos / 'packages')
+os.environ['XDG_DATA_HOME'] = str(argos / 'data')
+os.environ['XDG_CACHE_HOME'] = str(argos / 'cache')
+os.environ['XDG_CONFIG_HOME'] = str(argos / 'config')
 os.environ['ARGOS_DEVICE_TYPE'] = 'cpu'
 os.environ['ARGOS_INTER_THREADS'] = '1'
 os.environ['ARGOS_INTRA_THREADS'] = '4'
@@ -51,7 +52,7 @@ for line in sys.stdin:
             installed = argostranslate.package.get_installed_packages()
             package = next((p for p in installed if p.from_code == 'en' and p.to_code == 'tr'), None)
             if package is None:
-                raise RuntimeError('İngilizce-Türkçe modeli eksik. npm run setup:translation komutunu çalıştır.')
+                raise RuntimeError('İngilizce-Türkçe modeli eksik. Uygulamadaki Türkçe çeviriyi kur bağlantısıyla kurulumu tamamla.')
             translator = argostranslate.translate.PackageTranslation(None, None, package)
             translator.sentencizer = OfflineSentencizer()
         translated = [translator.translate(text) if text else '' for text in request['texts']]
