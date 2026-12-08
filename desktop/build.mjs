@@ -1,6 +1,6 @@
 // Build the desktop installers.
 //   node desktop/build.mjs            → installers for this system
-//   node desktop/build.mjs --linux    → Linux AppImage and .deb
+//   node desktop/build.mjs --linux    → Linux AppImage, .deb, .rpm and .pacman
 //   node desktop/build.mjs --win      → Windows installer (.exe)
 // The staged app folder holds only what the app runs: the web build,
 // the bundled server, dictionary resources and the Electron main file.

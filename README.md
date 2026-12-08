@@ -29,12 +29,28 @@ English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalı�
 | Sistem  | Dosya                                   | Kurulum                                                                                   |
 | ------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Windows | `English-Desk-…-win-x64.exe`            | Çift tıkla, kurulum sihirbazını izle. İmzasız olduğu için SmartScreen'de **Ek bilgi → Yine de çalıştır** gerekebilir. |
-| Linux   | `English-Desk-…-linux-x86_64.AppImage`  | `chmod +x English-Desk-*.AppImage` ve çalıştır.                                            |
-| Debian/Ubuntu | `English-Desk-…-linux-amd64.deb`  | `sudo apt install ./English-Desk-*.deb`                                                    |
+| Arch, Manjaro, EndeavourOS | `English-Desk-…-linux-x64.pacman` | `sudo pacman -U ./English-Desk-*.pacman` |
+| Fedora | `English-Desk-…-linux-x86_64.rpm` | `sudo dnf install ./English-Desk-*.rpm` |
+| Debian/Ubuntu | `English-Desk-…-linux-amd64.deb` | `sudo apt install ./English-Desk-*.deb` |
+| NixOS | `English-Desk-…-linux-x86_64.AppImage` | Aşağıdaki NixOS bölümüne bak. |
+| Diğer Linux | `English-Desk-…-linux-x86_64.AppImage` | `chmod +x English-Desk-*.AppImage` ve çalıştır. Arch tabanlılarda AppImage için `fuse2` paketi gerekir. |
+
+Paketle kurduğunda uygulama menüde **English Desk** adıyla görünür; terminalden `english-desk` ile de açılır.
 
 Defter ve yedekler uygulama veri klasöründe tutulur: Windows'ta `%APPDATA%\English Desk\data`, Linux'ta `~/.config/English Desk/data`. Daha önce web sürümünü veya Docker'ı kullandıysan eski uygulamadan **Yedeği indir → Tam yedek** ile ZIP al, masaüstü uygulamasında **Yedekten geri yükle** ile aktar.
 
-Kaynak koddan paket üretmek için: `npm ci` ve ardından `npm run desktop:build` (Linux'ta AppImage/.deb, Windows'ta .exe; çıktı `release/` klasöründe). Geliştirme sırasında `npm run desktop` uygulamayı derleyip açar.
+Kaynak koddan paket üretmek için: `npm ci` ve ardından `npm run desktop:build` (Linux'ta AppImage, .deb, .rpm ve .pacman, Windows'ta .exe; .rpm için `rpm`, .pacman için `bsdtar` ve `zstd` kurulu olmalı; çıktı `release/` klasöründe). Geliştirme sırasında `npm run desktop` uygulamayı derleyip açar.
+
+### NixOS
+
+AppImage'ı indir ve repodaki Nix paketiyle sar:
+
+```sh
+nix-build packaging/nix --arg appimage "\"$PWD/English-Desk-0.2.0-linux-x86_64.AppImage\""
+./result/bin/english-desk
+```
+
+Kalıcı kurmak için `nix-env -i ./result` kullan ya da `configuration.nix` içinde `environment.systemPackages` listesine `(pkgs.callPackage ./English-Desk/packaging/nix/package.nix { appimage = ./English-Desk-0.2.0-linux-x86_64.AppImage; })` ekle. Hızlıca denemek için `nix-shell -p appimage-run --run "appimage-run English-Desk-*.AppImage"` de yeterli.
 
 ## Docker ile hızlı kurulum
 

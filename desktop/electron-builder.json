@@ -10,18 +10,24 @@
   "asarUnpack": ["scripts/translate_worker.py"],
   "artifactName": "English-Desk-${version}-${os}-${arch}.${ext}",
   "linux": {
-    "target": ["AppImage", "deb"],
+    "target": ["AppImage", "deb", "rpm", "pacman"],
     "icon": "desktop/icon.png",
     "category": "Education",
     "syncDesktopName": true,
     "maintainer": "Teknoloji Filozofları",
-    "synopsis": "Kişisel İngilizce çalışma masası"
+    "synopsis": "Kişisel İngilizce çalışma masası",
+    "description": "Kişisel İngilizce çalışma masası: hikâyeler, kelime defteri, tekrar ve sınav hazırlığı."
   },
   "deb": {
     "packageName": "english-desk"
   },
   "win": {
-    "target": [{ "target": "nsis", "arch": ["x64"] }],
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
     "icon": "desktop/icon.png"
   },
   "nsis": {
@@ -31,5 +37,13 @@
     "createDesktopShortcut": true,
     "shortcutName": "English Desk",
     "language": "1055"
+  },
+  "rpm": {
+    "packageName": "english-desk",
+    "fpm": ["--rpm-rpmbuild-define=_build_id_links none"]
+  },
+  "pacman": {
+    "packageName": "english-desk",
+    "depends": ["gtk3", "nss", "alsa-lib", "libxss", "libnotify", "xdg-utils"]
   }
 }
