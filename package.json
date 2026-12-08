@@ -25,7 +25,10 @@
     "test:e2e:build": "npm run build:web && npm run test:e2e",
     "test:docker": "node scripts/docker-smoke.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "desktop": "npm run build:web && node desktop/bundle-server.mjs && electron desktop/main.mjs",
+    "desktop:build": "node desktop/build.mjs",
+    "test:desktop": "node tests/desktop/smoke.mjs"
   },
   "dependencies": {
     "@expo/metro-runtime": "~57.0.16",
@@ -49,6 +52,9 @@
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@types/react": "~19.2.2",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
     "prettier": "^3.9.9",
     "typescript": "~6.0.3"
   }

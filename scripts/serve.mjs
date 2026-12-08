@@ -6,11 +6,12 @@ import { resolve, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { createStore } from "./notebook-store.mjs";
+import { dataDirectory } from "./paths.mjs";
 import { lookupWord } from "./dictionary.mjs";
 import { createBackupApi } from "./backup-api.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
 export function createNotebookServer({
-  directory = fileURLToPath(new URL("../data/", import.meta.url)),
+  directory = dataDirectory(),
   port = 8081,
   origins = [`http://127.0.0.1:${port}`],
 } = {}) {
@@ -303,6 +304,7 @@ export function createNotebookServer({
   server.on("close", () => {
     void backups.close();
     store.close();
+    stopTranslation();
   });
   return server;
 }

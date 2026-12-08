@@ -22,6 +22,20 @@ English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalı�
 
 **Yeni kurulum boş bir defterle başlar.** Görseller ve testler örnek kayıtlar kullanır. Depo ve Docker imajı kişisel hikâyelerini, kelimelerini, seslerini veya yedeklerini içermez.
 
+## Masaüstü uygulaması (önerilen)
+
+[GitHub Releases](https://github.com/Teknoloji-Filozoflari/English-Desk/releases) sayfasından sistemine uygun dosyayı indir. Node.js, npm, Docker veya tarayıcı gerekmez.
+
+| Sistem  | Dosya                                   | Kurulum                                                                                   |
+| ------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Windows | `English-Desk-…-win-x64.exe`            | Çift tıkla, kurulum sihirbazını izle. İmzasız olduğu için SmartScreen'de **Ek bilgi → Yine de çalıştır** gerekebilir. |
+| Linux   | `English-Desk-…-linux-x86_64.AppImage`  | `chmod +x English-Desk-*.AppImage` ve çalıştır.                                            |
+| Debian/Ubuntu | `English-Desk-…-linux-amd64.deb`  | `sudo apt install ./English-Desk-*.deb`                                                    |
+
+Defter ve yedekler uygulama veri klasöründe tutulur: Windows'ta `%APPDATA%\English Desk\data`, Linux'ta `~/.config/English Desk/data`. Daha önce web sürümünü veya Docker'ı kullandıysan eski uygulamadan **Yedeği indir → Tam yedek** ile ZIP al, masaüstü uygulamasında **Yedekten geri yükle** ile aktar.
+
+Kaynak koddan paket üretmek için: `npm ci` ve ardından `npm run desktop:build` (Linux'ta AppImage/.deb, Windows'ta .exe; çıktı `release/` klasöründe). Geliştirme sırasında `npm run desktop` uygulamayı derleyip açar.
+
 ## Docker ile hızlı kurulum
 
 Docker Desktop veya Docker Engine + Compose kurulu ve çalışıyor olmalı. Repoyu klonla:

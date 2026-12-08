@@ -1,10 +1,13 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { dataDirectory } from "./paths.mjs";
 import { lookupOffline } from "./offline-dictionary.mjs";
 import { dictionaryEntry } from "./dictionary.mjs";
 import { normalizePos } from "./cefr.mjs";
 import { lookupStudyExample } from "./study-examples.mjs";
-const directory = new URL("../data/example-cache/", import.meta.url);
+const directory = join(dataDirectory(), "example-cache");
 export function needsExample(word) {
   return (
     ["noun", "verb", "adjective", "adverb", "conjunction"].includes(
@@ -39,11 +42,16 @@ export function createExampleLookup({
       return { example: local.example, sources: local.sources };
     const prepared = lookupStudyExample(word.word, word.type);
     if (prepared) return prepared;
-    const file = new URL(
+    // Accept a folder path or a file: URL for the cache folder.
+    const folder =
+      cacheDirectory instanceof URL
+        ? fileURLToPath(cacheDirectory)
+        : cacheDirectory;
+    const file = join(
+      folder,
       createHash("sha256")
         .update(word.word.toLowerCase() + "|" + normalizePos(word.type))
         .digest("hex") + ".json",
-      cacheDirectory,
     );
     try {
       const saved = JSON.parse(await readFile(file, "utf8"));

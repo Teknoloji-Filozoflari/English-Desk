@@ -1,16 +1,14 @@
 import { mkdir, readFile, writeFile, rename, unlink } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
-import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { lookupLevel, normalizePos, normalizeWord } from "./cefr.mjs";
 import { translateTexts } from "./translator.mjs";
 import { lookupOffline } from "./offline-dictionary.mjs";
 import { lookupStudyExample } from "./study-examples.mjs";
 import { turkishTranslations } from "./wiktionary.mjs";
+import { dataDirectory } from "./paths.mjs";
 
-const cacheDir = fileURLToPath(
-  new URL("../data/dictionary-cache/", import.meta.url),
-);
+const cacheDir = join(dataDirectory(), "dictionary-cache");
 const clean = (value, max = 4000) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 const validWord = (value) =>

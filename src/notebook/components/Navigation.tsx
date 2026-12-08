@@ -268,7 +268,7 @@ export function Navigation({
         {desktop && (
           <Text style={styles.storageHint}>
             {Platform.OS === "web"
-              ? "Kayıtlar proje dosyasında tutulur."
+              ? "Kayıtlar bu bilgisayarda tutulur."
               : "Kayıtlar bu cihazda tutulur."}
             {"\n"}Ara sıra yedek almayı unutma.
           </Text>
