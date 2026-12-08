@@ -46,3 +46,9 @@ export async function downloadWordTable(
     dialogTitle: "Kelime metnini kaydet",
   });
 }
+
+// Anki packages are read and written by the desktop app's local server.
+export const ankiPackageSupported = false;
+export async function downloadAnkiPackage(_data: Notebook): Promise<number> {
+  throw Error("Anki paketi yalnız masaüstü uygulamasında hazırlanır.");
+}

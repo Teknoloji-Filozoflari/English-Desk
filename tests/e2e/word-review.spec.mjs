@@ -36,7 +36,8 @@ test.beforeEach(async ({ page, request }) => {
 for (const [label, delay, interval, repetitions] of [
   ["Tekrar", 600000, 0, 0],
   ["Zorlandım", 86400000, 1, 1],
-  ["Bildim", 86400000, 1, 1],
+  // FSRS: a first "good" answer comes back after three days.
+  ["Bildim", 3 * 86400000, 3, 1],
 ]) {
   test(`existing review: ${label} handles duplicate clicks once and preserves the schedule on reload`, async ({
     page,

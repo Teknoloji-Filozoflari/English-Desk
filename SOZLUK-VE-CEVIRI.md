@@ -41,6 +41,10 @@ Sözlük yanıtları artık eş/zıt anlam alanlarına aktarılmaz. Yalnızca ke
 ## Ortak otomatik başlatıcı
 
 Windows'ta Baslat.cmd, Linux x64/glibc üzerinde sh Baslat.sh kullanın. Node.js 24+ yoksa başlatıcı resmî arşivden indirip doğrular. Eksik proje ve çeviri bağımlılıklarını otomatik hazırlar; başarılı kurulum sonraki açılışlarda tekrarlanmaz. Ayrıntılar YENI-PC-KURULUM.txt içindedir. Ayrı Ceviri-Kur.cmd adımı normal başlangıçta gerekli değildir.
+
+## Uygulama içinden çeviri kurulumu
+
+Çeviri kurulu değilse sol menüde **Türkçe çeviriyi kur** bağlantısı görünür. Pencere kurulumu arka planda başlatır ve adımları gösterir: kurulum aracı (uv), Python 3.11, çeviri kütüphaneleri, İngilizce-Türkçe Argos modeli, model kurulumu ve çevrimdışı deneme. İndirmeler sağlama değeriyle doğrulanır. Bağlantı koparsa **Yeniden dene** biten adımları atlar. Masaüstü uygulamasında çeviri ortamı kullanıcı klasöründe tutulur (Windows'ta `%APPDATA%\English Desk\runtime\translation`, Linux'ta `~/.config/English Desk/runtime/translation`); başlatıcı ve Docker eskisi gibi proje içindeki `.venv` ve `.runtime` klasörlerini kullanır. Linux'ta PyPI'deki torch paketi ekran kartı kütüphanelerini de indirdiği için kurulum birkaç GB tutar.
 # Genişletilmiş yerel sözlük
 
 WordNet 3.0 paketi 154.115 kelime/tür kaydı içerir (17.373.302 bayt, yaklaşık 16,6 MiB). İngilizce açıklama ve varsa örnek cümle yerelden okunur. Türkçe karşılıklar bu pakette bulunmaz; Wiktionary sonuçları ayrı dosya önbelleğinde birikir. Tam paketi yeniden üretmek için `node scripts/build-offline-wordnet.mjs <dict-klasörü> --full` kullanılır. Veri Princeton WordNet 3.0 arşivinden türetilmiştir; `resources/WORDNET-LICENSE.txt` geçerlidir.

@@ -10,7 +10,9 @@ uygulamanın tamamını yedeklemek için kullanılmaz.
 
 1. UTF-8 kodlanmış `.csv`, `.tsv` veya `.txt` seç. En fazla 5 MB, 10.000 kelime
    satırı ve 64 sütun desteklenir. UTF-16, eski Windows kod sayfaları, Excel
-   `.xlsx` ve Anki `.apkg` bu işlemde desteklenmez.
+   `.xlsx` desteklenmez. Masaüstü uygulamasında Anki `.apkg` paketi de seçilebilir
+   (en fazla 200 MB, 10.000 not); paket aşağıdaki gibi metne çevrilip aynı
+   önizlemeden geçer.
 2. İlk beş mantıksal satırın ham hücre önizlemesini incele. Çok uzun hücrelerin
    ekrandaki ilk 500 karakteri gösterilir; dosyadaki metin kesilmez.
 3. Ayıracı gerekirse değiştir: virgül, sekme veya noktalı virgül. Otomatik
@@ -87,10 +89,23 @@ bu tablonun parçası değildir. Bunlar için JSON/ZIP yedekleri kullanılmalıd
 
 ## Anki uyumluluğunun kapsamı
 
-Bu özellik **metin alanı alışverişidir; tam Anki paket aktarımı değildir**.
-`.apkg` okuyucu/yazıcı, SQLite koleksiyonu, medya arşivi, deste/not modeli,
-kart şablonu, GUID tabanlı güncelleme, cloze şablonu veya Anki zamanlayıcı
-dönüşümü uygulanmamıştır. Uygulamadaki 1/3/7/14/30/60 gün planı aktarılmaz.
+**`.apkg` içe aktarma:** yerel sunucu paketteki koleksiyonu açar
+(`collection.anki21b` zstd ile, yoksa `collection.anki21` veya
+`collection.anki2`), notların alanlarını ve etiketlerini okur ve Anki'nin düz
+metin not çıktısına çevirir. Alan adları sütun başlığı olur; tek not türü
+yoksa sütunlar “Alan 1, Alan 2…” diye adlandırılır. HTML düz metne çevrilir;
+ses, resim, cloze şablonları, deste ayrımı ve Anki tekrar zamanları aktarılmaz.
+Yalnız yeni Anki sürümleriyle açılan paketin eski koleksiyonunda bulunan
+“güncelle” notu tanınır ve açık bir hata verilir.
+
+**`.apkg` dışa aktarma:** kelimeler eski koleksiyon biçiminde (her Anki 2.1+
+sürümü açar) “English Desk” not türüne ve destesine yeni kart olarak yazılır:
+Word, Meaning, Type, Example, Example translation, Level alanları ve etiketler.
+Not GUID'i kelime kimliğinden türetildiği için aynı paket yeniden içe
+aktarılınca Anki notları günceller. Uygulamadaki tekrar takvimi aktarılmaz.
+Doğrulama: paket Anki 26.09 kitaplığıyla içe aktarılıp bütünlük denetiminden
+geçirildi; Anki 26.09'un iki biçimdeki dışa aktarımları test örneği olarak
+`tests/fixtures/` altında.
 
 Anki TSV çıktısı `#separator:Tab`, `#html:false` ve `#columns:` başlıklarını
 içerir. Anki'nin metin içe aktarma ekranında alanları ve etiket sütununu seçmek

@@ -41,7 +41,7 @@ test("CSV to memorization, next-day recall, live reports, fresh browser session 
     .click();
   const chooser = page.waitForEvent("filechooser");
   await page
-    .getByRole("button", { name: "CSV / TSV dosyası seç", exact: true })
+    .getByRole("button", { name: "CSV / TSV / Anki dosyası seç", exact: true })
     .click();
   await (
     await chooser

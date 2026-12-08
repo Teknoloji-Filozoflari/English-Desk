@@ -10,6 +10,7 @@ export function ReadingText({
   onPick,
   fontSize = 22,
   lineHeight = 1.9,
+  hardWords,
 }: {
   text: string;
   savedWords: Word[];
@@ -18,6 +19,8 @@ export function ReadingText({
   onPick: (token: Token) => void;
   fontSize?: number;
   lineHeight?: number;
+  /** Lowercased words to mark as likely unknown, with their CEFR level. */
+  hardWords?: Map<string, string>;
 }) {
   const saved = new Map(
     savedWords.map((word) => [word.word.toLocaleLowerCase("en"), word]),
@@ -70,6 +73,9 @@ export function ReadingText({
                 };
                 const savedWord = saved.get(token.text.toLocaleLowerCase("en"));
                 const meaning = savedWord?.meaning.trim();
+                const hardLevel = savedWord
+                  ? undefined
+                  : hardWords?.get(token.text.toLocaleLowerCase("en"));
                 const note = noteRanges.find(
                   (range) =>
                     absolute.start < range.end && absolute.end > range.start,
@@ -83,14 +89,19 @@ export function ReadingText({
                     data-meaning={meaning || undefined}
                     title={
                       meaning ||
-                      (note ? `${note.title}: ${note.body}` : undefined)
+                      (note ? `${note.title}: ${note.body}` : undefined) ||
+                      (hardLevel
+                        ? `${hardLevel} seviyesinde kelime`
+                        : undefined)
                     }
                     aria-label={
                       meaning
                         ? `${token.text}: ${meaning}`
                         : note
                           ? `${token.text}: ${note.title}`
-                          : `${token.text} kelimesini seç`
+                          : hardLevel
+                            ? `${token.text}, ${hardLevel} seviyesinde kelime. Seç`
+                            : `${token.text} kelimesini seç`
                     }
                     onClick={() => onPick(absolute)}
                     onKeyDown={(event) => {
@@ -112,6 +123,15 @@ export function ReadingText({
                               ? theme.highlight
                               : undefined,
                       color: savedWord ? theme.accent : undefined,
+                      ...(hardLevel
+                        ? {
+                            textDecorationLine: "underline",
+                            textDecorationStyle: "dotted",
+                            textDecorationColor: theme.danger,
+                            textDecorationThickness: 2,
+                            textUnderlineOffset: 4,
+                          }
+                        : {}),
                     }}
                   >
                     {token.text}

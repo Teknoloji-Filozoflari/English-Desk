@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { notebookFixture } from "./fixture.mjs";
+import { apkgToText, wordsToApkg } from "../../scripts/anki-package.mjs";
 import {
   decodeTransferBytes,
   parseWordTable,
@@ -62,7 +63,7 @@ async function upload(page, name, text) {
   const chooser = page.waitForEvent("filechooser");
   await page
     .getByRole("button", {
-      name: /^(?:CSV \/ TSV dosyası seç|Başka kelime dosyası seç)$/,
+      name: /^(?:CSV \/ TSV \/ Anki dosyası seç|Başka kelime dosyası seç)$/,
     })
     .click();
   await (
@@ -333,7 +334,7 @@ test("malformed UTF-8, broken CSV and APKG fail visibly without changing the not
   await upload(page, "broken.csv", 'Word,Meaning\n"not closed,anlam');
   await expect(page.getByRole("alert")).toContainText("tırnak");
   await upload(page, "deck.apkg", "not a package");
-  await expect(page.getByRole("alert")).toContainText(".apkg");
+  await expect(page.getByRole("alert")).toContainText("Anki paketi");
   expect(await snapshot(request)).toEqual(before);
 });
 test("Anki text headers and whitespace tags can be previewed and imported without claiming package support", async ({
@@ -411,3 +412,61 @@ for (const format of ["csv", "tsv", "anki"])
     );
     expect(await snapshot(request)).toEqual(before);
   });
+
+test("an Anki package is read through the same preview and import", async ({
+  page,
+  request,
+}) => {
+  const apkg = await wordsToApkg([
+    {
+      id: "deck-1",
+      word: "look after",
+      meaning: "ilgilenmek",
+      type: "phrasal verb",
+      example: "She looks after her <b>brother</b>.",
+      translation: "Kardeşine bakar.",
+      level: "A2",
+      tags: ["gunluk"],
+    },
+  ]);
+  await upload(page, "deck.apkg", apkg);
+  await preview(page);
+  await expect(
+    page.getByLabel("Aktarım kayıt özeti", { exact: true }),
+  ).toHaveText("1 eklenecek · 0 tamamlanacak · 0 atlanacak · 0 geçersiz");
+  await page
+    .getByRole("button", {
+      name: "Önizlemeyi onayla ve içe aktar",
+      exact: true,
+    })
+    .click();
+  await expect
+    .poll(async () => (await snapshot(request)).data.words.length)
+    .toBe(2);
+  const added = (await snapshot(request)).data.words[1];
+  expect(added.word).toBe("look after");
+  expect(added.meaning).toBe("ilgilenmek");
+  expect(added.example).toBe("She looks after her <b>brother</b>.");
+  expect(added.translation).toBe("Kardeşine bakar.");
+  expect(added.tags).toEqual(["gunluk"]);
+});
+test("the Anki package download holds every word and leaves the notebook as is", async ({
+  page,
+  request,
+}) => {
+  const before = await snapshot(request);
+  const pending = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Anki paketi (.apkg) indir", exact: true })
+    .click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/\.apkg$/);
+  const { text, notes } = await apkgToText(
+    await readFile(await download.path()),
+  );
+  expect(notes).toBe(1);
+  expect(text).toContain("quiet\tsessiz");
+  expect(text).toContain("eski_etiket");
+  await expect(page.getByText(/Anki paketine yazıldı/)).toBeVisible();
+  expect(await snapshot(request)).toEqual(before);
+});

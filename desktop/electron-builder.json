@@ -1,0 +1,52 @@
+{
+  "appId": "com.teknolojifilozoflari.englishdesk",
+  "productName": "English Desk",
+  "copyright": "GPL-3.0-or-later",
+  "directories": {
+    "output": "release",
+    "buildResources": "desktop"
+  },
+  "files": ["**/*", "!node_modules${/*}"],
+  "asarUnpack": [
+    "scripts/translate_worker.py",
+    "scripts/translation-requirements.txt"
+  ],
+  "artifactName": "English-Desk-${version}-${os}-${arch}.${ext}",
+  "linux": {
+    "target": ["AppImage", "deb", "rpm", "pacman"],
+    "icon": "desktop/icon.png",
+    "category": "Education",
+    "syncDesktopName": true,
+    "maintainer": "Teknoloji Filozofları",
+    "synopsis": "Kişisel İngilizce çalışma masası",
+    "description": "Kişisel İngilizce çalışma masası: hikâyeler, kelime defteri, tekrar ve sınav hazırlığı."
+  },
+  "deb": {
+    "packageName": "english-desk"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "desktop/icon.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "shortcutName": "English Desk",
+    "language": "1055"
+  },
+  "rpm": {
+    "packageName": "english-desk",
+    "fpm": ["--rpm-rpmbuild-define=_build_id_links none"]
+  },
+  "pacman": {
+    "packageName": "english-desk",
+    "depends": ["gtk3", "nss", "alsa-lib", "libxss", "libnotify", "xdg-utils"]
+  }
+}

@@ -1,24 +1,20 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
-import { join } from "node:path";
-const root = fileURLToPath(new URL("../", import.meta.url));
-const python =
-  process.env.ENGLISH_DESK_PYTHON ||
-  join(
-    root,
-    ".venv",
-    process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
-  );
+import {
+  translationFilesPresent,
+  translationPaths,
+  workerEnvironment,
+} from "./translation-paths.mjs";
+const paths = translationPaths();
+const setupHint =
+  "Sol menüdeki “Türkçe çeviriyi kur” bağlantısıyla kurulumu tamamla.";
 let child,
   pending,
   sequence = 0,
   queue = Promise.resolve();
 export function translationReady() {
-  return (
-    existsSync(python) && existsSync(join(root, ".runtime/argos/packages"))
-  );
+  return translationFilesPresent(paths);
 }
 function stop(reason) {
   const active = pending;
@@ -30,30 +26,22 @@ function stop(reason) {
 }
 function start() {
   if (child) return;
-  if (!existsSync(python))
-    throw new Error(
-      "Türkçe çeviri kurulmamış. Proje klasöründeki npm run setup:translation komutunu çalıştır.",
-    );
-  child = spawn(python, ["-u", join(root, "scripts/translate_worker.py")], {
-    cwd: root,
+  if (!existsSync(paths.python))
+    throw new Error("Türkçe çeviri kurulmamış. " + setupHint);
+  child = spawn(paths.python, ["-u", paths.worker], {
+    cwd: paths.cwd,
     windowsHide: true,
-    env: { ...process.env, PYTHONIOENCODING: "utf-8" },
+    env: workerEnvironment(paths),
     stdio: ["pipe", "pipe", "pipe"],
   });
   const worker = child;
   // Drain diagnostics without including texts or local paths in API responses.
   worker.stderr.on("data", () => {});
   worker.on("error", () => {
-    if (child === worker)
-      stop(
-        "Çeviri servisi başlatılamadı. npm run setup:translation komutunu çalıştır.",
-      );
+    if (child === worker) stop("Çeviri servisi başlatılamadı. " + setupHint);
   });
   worker.on("exit", () => {
-    if (child === worker)
-      stop(
-        "Çeviri servisi durdu. npm run setup:translation ile kurulumu kontrol et.",
-      );
+    if (child === worker) stop("Çeviri servisi durdu. " + setupHint);
   });
   createInterface({ input: worker.stdout }).on("line", (line) => {
     try {

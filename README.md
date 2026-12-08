@@ -22,6 +22,36 @@ English Desk, React Native ve Expo ile geliştirilen kişisel İngilizce çalı�
 
 **Yeni kurulum boş bir defterle başlar.** Görseller ve testler örnek kayıtlar kullanır. Depo ve Docker imajı kişisel hikâyelerini, kelimelerini, seslerini veya yedeklerini içermez.
 
+## Masaüstü uygulaması (önerilen)
+
+[GitHub Releases](https://github.com/Teknoloji-Filozoflari/English-Desk/releases) sayfasından sistemine uygun dosyayı indir. Node.js, npm, Docker veya tarayıcı gerekmez.
+
+| Sistem  | Dosya                                   | Kurulum                                                                                   |
+| ------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Windows | `English-Desk-…-win-x64.exe`            | Çift tıkla, kurulum sihirbazını izle. İmzasız olduğu için SmartScreen'de **Ek bilgi → Yine de çalıştır** gerekebilir. |
+| Arch, Manjaro, EndeavourOS | `English-Desk-…-linux-x64.pacman` | `sudo pacman -U ./English-Desk-*.pacman` |
+| Fedora | `English-Desk-…-linux-x86_64.rpm` | `sudo dnf install ./English-Desk-*.rpm` |
+| Debian/Ubuntu | `English-Desk-…-linux-amd64.deb` | `sudo apt install ./English-Desk-*.deb` |
+| NixOS | `English-Desk-…-linux-x86_64.AppImage` | Aşağıdaki NixOS bölümüne bak. |
+| Diğer Linux | `English-Desk-…-linux-x86_64.AppImage` | `chmod +x English-Desk-*.AppImage` ve çalıştır. Arch tabanlılarda AppImage için `fuse2` paketi gerekir. |
+
+Paketle kurduğunda uygulama menüde **English Desk** adıyla görünür; terminalden `english-desk` ile de açılır.
+
+Defter ve yedekler uygulama veri klasöründe tutulur: Windows'ta `%APPDATA%\English Desk\data`, Linux'ta `~/.config/English Desk/data`. Daha önce web sürümünü veya Docker'ı kullandıysan eski uygulamadan **Yedeği indir → Tam yedek** ile ZIP al, masaüstü uygulamasında **Yedekten geri yükle** ile aktar.
+
+Kaynak koddan paket üretmek için: `npm ci` ve ardından `npm run desktop:build` (Linux'ta AppImage, .deb, .rpm ve .pacman, Windows'ta .exe; .rpm için `rpm`, .pacman için `bsdtar` ve `zstd` kurulu olmalı; çıktı `release/` klasöründe). Geliştirme sırasında `npm run desktop` uygulamayı derleyip açar.
+
+### NixOS
+
+AppImage'ı indir ve repodaki Nix paketiyle sar:
+
+```sh
+nix-build packaging/nix --arg appimage "\"$PWD/English-Desk-0.2.0-linux-x86_64.AppImage\""
+./result/bin/english-desk
+```
+
+Kalıcı kurmak için `nix-env -i ./result` kullan ya da `configuration.nix` içinde `environment.systemPackages` listesine `(pkgs.callPackage ./English-Desk/packaging/nix/package.nix { appimage = ./English-Desk-0.2.0-linux-x86_64.AppImage; })` ekle. Hızlıca denemek için `nix-shell -p appimage-run --run "appimage-run English-Desk-*.AppImage"` de yeterli.
+
 ## Docker ile hızlı kurulum
 
 Docker Desktop veya Docker Engine + Compose kurulu ve çalışıyor olmalı. Repoyu klonla:
@@ -79,11 +109,13 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap.                                 |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
 | **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz. |
-| **Aktarım**         | CSV/TSV dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV veya Anki metni olarak dışa aktar.                                      |
+| **Aktarım**         | CSV/TSV ya da Anki .apkg dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV, Anki metni veya Anki paketi olarak dışa aktar.                                      |
 
 ### Tek tıkla kelime ve telaffuz
 
 Okurken **⚡ Tek tıkla kaydet** açıkken bir kelimeye dokunmak onu cümlesiyle birlikte hemen kartlarına ekler; bilgisayardaki sürümde anlamı sözlükten doldurulur. Kartlardaki 🔊 düğmesi kelimeyi cihazın kendi İngilizce sesiyle okur (tarayıcıda Web Speech, telefonda expo-speech).
+
+Hikâye açıldığında metnin **tahmini CEFR seviyesi** gösterilir: kelimeler CEFR-J, Octanove ve Words-CEFR-Dataset listelerinden (çekimli hâlleri kök kelimeye indirilerek) eşleştirilir; metnin en az %95'ini kapsayan en düşük seviye tahmin olarak seçilir. Özel isimler ve listede olmayan kelimeler hesaba katılmaz. **Zor kelimeleri göster** seçilen seviyenin üstünde olup defterinde bulunmayan kelimelerin altını noktalı çizgiyle çizer; seviyen bu bilgisayarda hatırlanır.
 
 ### Tema ve kısayollar
 
@@ -96,7 +128,7 @@ Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş ya
 3. **Bugün** panelindeki tekrar kısayollarını kullan. Kartı açmak veya cevabı görmek yeterli değildir; cevabını kaydettiğinde sayaçlar güncellenir.
 4. **Bugün → İlerlemem · İstatistikleri aç** ile kaydedilmiş çalışma geçmişini incele.
 
-Gecikmiş ezber tekrarlarında gerçek cevap günü saklanır; ilk öğrenme gününe bağlı takvim kaymaz ve günde bir adım tamamlanır. Ezber dışındaki **Tekrar et** alanı mevcut ayrı aralık motorunu kullanır.
+Gecikmiş ezber tekrarlarında gerçek cevap günü saklanır; ilk öğrenme gününe bağlı takvim kaymaz ve günde bir adım tamamlanır. Ezber dışındaki **Tekrar et** alanı FSRS aralıklı tekrar algoritmasını kullanır: her kelimenin ne kadar zor olduğunu ve ne kadar sağlam hatırlandığını cevaplarından öğrenir, kartı unutmak üzereyken tekrar sorar. FSRS öncesinden kalan kartlar bir kez sıfırdan başlar: hepsi tekrar sırasına girer ve ilk cevaptan itibaren yeniden planlanır. **Bugün** sayfasındaki **Çalışma serisi** art arda kelime çalıştığın günleri sayar.
 
 Hikâyeden kaydedilen ifadenin özgün cümlesi korunur. Aynı ifade farklı hikâyelerde geçtiğinde kaynaklar birlikte saklanır. Phrasal verbs, collocations, farklı anlamlara ait örnekler ve kişisel cümleler desteklenir.
 
@@ -146,7 +178,7 @@ ZIP ile kurduysan yeni kaynak arşivini ayrı klasöre açıp Docker rehberindek
 - Yerel sunucu açıkken kayıtlı içerik ve çalışma akışları internet gerektirmez. Sunucusuz PWA, bulut hesabı veya otomatik cihaz senkronizasyonu yoktur.
 - Docker imajında temel yerel kaynaklar vardır. Argos Türkçe çeviri modeli ayrıca kurulur; bazı sözlük sorguları kelimeyi internet servislerine gönderir. PDF metin çıkarma cihazda yapılır.
 - **Desteklenen platform Linux ve Windows bilgisayardaki yerel web uygulamasıdır.** Android/iOS kaynakları deneysel olarak duruyor ve yalnız JavaScript derlemesinin bozulmadığı denetlenir; **hazır APK/IPA bulunmaz, mobil sürüm desteklenmez ve yeni özellik almaz**. Native sürümde JSON paylaşımı vardır; PDF, ZIP/ses aktarımı, ses oynatımı ve sözlük yalnız bilgisayarda çalışır.
-- Anki uyumluluğu metin CSV/TSV aktarımıdır; **`.apkg` paketleri desteklenmez**.
+- Anki `.apkg` paketlerinden not alanları ve etiketler alınır; ses, resim, cloze ve Anki tekrar takvimi aktarılmaz. Dışa aktarılan paket kelimeleri yeni kart olarak “English Desk” destesine ekler.
 - Uygulamada hesap/giriş sistemi yoktur. Varsayılan Docker portu yalnız `127.0.0.1` üzerinden açılır; kişisel yerel kullanım içindir.
 
 İki pencere aynı defteri değiştirirse eski revizyonla yazma reddedilir; sayfayı yenileyip güncel kayıttan devam et. Dosya okunamayacak kadar bozulduysa uygulama içi geri yükleme de revizyonu okuyamaz: bozuk dosyayı ve yedekleri koruyarak ayrı dosya kurtarma gerekir.

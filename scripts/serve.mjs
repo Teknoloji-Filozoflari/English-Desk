@@ -6,13 +6,33 @@ import { resolve, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { createStore } from "./notebook-store.mjs";
+import { dataDirectory } from "./paths.mjs";
 import { lookupWord } from "./dictionary.mjs";
 import { createBackupApi } from "./backup-api.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
+import { createTranslationInstaller } from "./translation-setup.mjs";
+import { analyzeText } from "./text-level.mjs";
+import { apkgToText, MAX_APKG_BYTES, wordsToApkg } from "./anki-package.mjs";
+
+// Keeps the end of the installer's output so a failure can be diagnosed from the
+// server console without sending local paths to the page.
+function installLog() {
+  let tail = "";
+  const log = (text) => {
+    tail = (tail + text).slice(-4000);
+  };
+  log.failed = (message) =>
+    console.error(`Türkçe çeviri kurulamadı: ${message}\n${tail}`);
+  return log;
+}
 export function createNotebookServer({
-  directory = fileURLToPath(new URL("../data/", import.meta.url)),
+  directory = dataDirectory(),
   port = 8081,
   origins = [`http://127.0.0.1:${port}`],
+  translationInstaller = createTranslationInstaller({
+    onFinished: stopTranslation,
+    log: installLog(),
+  }),
 } = {}) {
   let activeLookups = 0;
   const host = new URL(origins[0]).host;
@@ -177,6 +197,128 @@ export function createNotebookServer({
         }
         return;
       }
+      if (req.url?.startsWith("/api/anki/")) {
+        const send = (status, body) => {
+          res.writeHead(status, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          res.end(JSON.stringify(body));
+        };
+        if (!allowRequest(req)) {
+          send(403, { error: "Yalnızca yerel uygulama erişebilir." });
+          return;
+        }
+        const route = `${req.method} ${req.url}`;
+        if (
+          route !== "POST /api/anki/import" &&
+          route !== "POST /api/anki/export"
+        ) {
+          send(405, { error: "Desteklenmeyen işlem." });
+          return;
+        }
+        const limit =
+          route === "POST /api/anki/import" ? MAX_APKG_BYTES : 20_000_000;
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > limit) {
+            send(413, { error: "Dosya çok büyük." });
+            return;
+          }
+          chunks.push(chunk);
+        }
+        try {
+          if (route === "POST /api/anki/import") {
+            send(200, await apkgToText(Buffer.concat(chunks)));
+            return;
+          }
+          if (!req.headers["content-type"]?.startsWith("application/json"))
+            throw new Error("JSON gerekli.");
+          const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          if (!Array.isArray(body?.words))
+            throw new Error("Kelime listesi gerekli.");
+          const file = await wordsToApkg(body.words);
+          res.writeHead(200, {
+            "Content-Type": "application/octet-stream",
+            "Content-Length": file.length,
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+          });
+          res.end(file);
+        } catch (error) {
+          send(400, { error: error.message });
+        }
+        return;
+      }
+      if (req.url === "/api/text/level") {
+        const send = (status, body) => {
+          res.writeHead(status, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          res.end(JSON.stringify(body));
+        };
+        if (!allowRequest(req)) {
+          send(403, { error: "Yalnızca yerel uygulama erişebilir." });
+          return;
+        }
+        if (req.method !== "POST") {
+          send(405, { error: "Desteklenmeyen işlem." });
+          return;
+        }
+        if (!req.headers["content-type"]?.startsWith("application/json")) {
+          send(415, { error: "JSON gerekli." });
+          return;
+        }
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > 4_000_000) {
+            send(413, { error: "Metin çok uzun." });
+            return;
+          }
+          chunks.push(chunk);
+        }
+        try {
+          const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          if (typeof body?.text !== "string") throw new Error("Metin gerekli.");
+          send(200, analyzeText(body.text));
+        } catch (error) {
+          send(400, { error: error.message });
+        }
+        return;
+      }
+      if (req.url?.startsWith("/api/translation/")) {
+        const send = (status, body) => {
+          res.writeHead(status, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          res.end(JSON.stringify(body));
+        };
+        if (!allowRequest(req)) {
+          send(403, { error: "Yalnızca yerel uygulama erişebilir." });
+          return;
+        }
+        if (req.url === "/api/translation/status" && req.method === "GET") {
+          send(200, await translationInstaller.status());
+          return;
+        }
+        if (req.url === "/api/translation/install" && req.method === "POST") {
+          try {
+            void translationInstaller.start();
+            send(202, await translationInstaller.status());
+          } catch (error) {
+            send(400, { error: error.message });
+          }
+          return;
+        }
+        send(405, { error: "Desteklenmeyen işlem." });
+        return;
+      }
       if (req.url?.startsWith("/api/notebook/snapshots")) {
         const send = (status, body) => {
           res.writeHead(status, {
@@ -303,6 +445,7 @@ export function createNotebookServer({
   server.on("close", () => {
     void backups.close();
     store.close();
+    stopTranslation();
   });
   return server;
 }

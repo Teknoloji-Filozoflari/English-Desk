@@ -33,3 +33,8 @@ resources/yds/*.json
 # WordNet kaynak arşivi; çalışma sözlüğü ve lisansı depoda tutulur
 resources/WNdb-3.0.tar.gz
 .tools/
+
+# Masaüstü uygulaması derleme çıktıları
+server-bundle/
+
+release/

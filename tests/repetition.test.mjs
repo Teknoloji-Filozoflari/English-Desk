@@ -172,7 +172,7 @@ test("blank meanings, deleted words and unenrolled legacy cards cannot create ph
   );
 });
 
-test("the existing review algorithm is unchanged while stale answers are rejected", () => {
+test("FSRS schedules answers while stale answers are rejected", () => {
   const now = 1800000000000;
   const day = 86400000;
   for (const result of ["again", "hard", "good"]) {
@@ -181,7 +181,7 @@ test("the existing review algorithm is unchanged while stale answers are rejecte
     const first = recordWordReview(original, "w1", undefined, result, now);
     assert.equal(
       first.words[0].review.due,
-      now + (result === "again" ? 600000 : day),
+      now + { again: 600000, hard: day, good: 3 * day }[result],
     );
     assert.equal(recordWordReview(first, "w1", undefined, result, now), first);
     assert.equal(
@@ -204,6 +204,9 @@ test("the existing review algorithm is unchanged while stale answers are rejecte
       "good",
       due,
     );
-    assert.equal(next.words[0].review.interval, result === "again" ? 1 : 2);
+    assert.ok(
+      next.words[0].review.interval > first.words[0].review.interval,
+      result,
+    );
   }
 });

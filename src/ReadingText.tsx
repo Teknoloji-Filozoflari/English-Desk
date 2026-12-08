@@ -18,6 +18,9 @@ export function ReadingText({
   onPick: (token: Token) => void;
   fontSize?: number;
   lineHeight?: number;
+  // Highlighting needs the desktop app's level service; the experimental mobile
+  // reader leaves it out.
+  hardWords?: Map<string, string>;
 }) {
   const saved = new Map(
     savedWords.map((word) => [word.word.toLocaleLowerCase("en"), word]),
