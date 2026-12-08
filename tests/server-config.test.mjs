@@ -36,3 +36,12 @@ test("Docker allows exact configured hosts and matching browser origins at custo
   ])
     assert.equal(allowed({ headers }), false);
 });
+
+test("local tools follow the configured port", async () => {
+  const { appAddress } = await import("../scripts/server-config.mjs");
+  assert.equal(appAddress({}), "http://127.0.0.1:8081/");
+  assert.equal(
+    appAddress({ ENGLISH_DESK_LISTEN_PORT: "8095" }),
+    "http://127.0.0.1:8095/",
+  );
+});

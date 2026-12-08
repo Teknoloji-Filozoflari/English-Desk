@@ -1,4 +1,5 @@
-﻿import {readFile,readdir,writeFile} from 'node:fs/promises';
+import { appAddress } from './server-config.mjs';
+import {readFile,readdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {parseLinguaText} from './import-lingua-level.mjs';
@@ -30,7 +31,7 @@ await writeFile('data/lingua-import-draft.json',JSON.stringify({stories,errors},
 console.log('Extracted',stories.length,'Errors',JSON.stringify(errors));
 if(process.argv.includes('--save')){
  if(errors.length)throw Error('Review extraction errors before saving');
- const endpoint='http://127.0.0.1:8081/api/notebook';const current=await(await fetch(endpoint)).json();
+ const endpoint=appAddress()+'api/notebook';const current=await(await fetch(endpoint)).json();
  const normalized=s=>s.replace(/\s+/g,' ').trim().toLowerCase();const additions=[];
  for(const story of stories){if(![...current.data.stories,...additions].some(s=>s.id===story.id||s.sourceName===story.sourceName||normalized(s.text)===normalized(story.text)))additions.push(story);}
  const data=validateNotebook({...current.data,stories:[...current.data.stories,...additions]});

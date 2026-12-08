@@ -1,6 +1,7 @@
-﻿import { addRelatedCards, mergeLookup, normalizeWord, relatedWords } from '../src/word-enrichment.ts';
+import { appAddress } from './server-config.mjs';
+import { addRelatedCards, mergeLookup, normalizeWord, relatedWords } from '../src/word-enrichment.ts';
 import { randomUUID } from 'node:crypto';
-const base = 'http://127.0.0.1:8081';
+const base = appAddress().slice(0, -1);
 async function api(path, method = 'GET', body) {
   const response = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
   const result = await response.json(); if (!response.ok) throw new Error(result.error ?? response.status); return result;

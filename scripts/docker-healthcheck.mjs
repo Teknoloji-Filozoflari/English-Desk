@@ -1,5 +1,6 @@
+import { serverConfig } from "./server-config.mjs";
 try {
-  const response = await fetch("http://127.0.0.1:8081/api/health", {
+  const response = await fetch(`http://127.0.0.1:${serverConfig().port}/api/health`, {
     signal: AbortSignal.timeout(4000),
   });
   if (!response.ok || (await response.json()).status !== "ok")

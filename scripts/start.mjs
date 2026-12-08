@@ -8,7 +8,8 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 process.chdir(root);
 const runtime=join(root,'.runtime');
 const digest=value=>createHash('sha256').update(value).digest('hex');
-const address='http://127.0.0.1:8081/';
+import { appAddress } from './server-config.mjs';
+const address=appAddress();
 const instanceId=digest(root);
 const env={...process.env,EXPO_OFFLINE:'1',EXPO_NO_TELEMETRY:'1'};
 const run=(file,args)=>new Promise((resolve,reject)=>{const child=spawn(file,args,{cwd:root,env,stdio:'inherit',windowsHide:true});child.on('error',reject);child.on('exit',code=>code===0?resolve():reject(Error(`İşlem başarısız: ${file} (${code})`)));});
@@ -30,7 +31,7 @@ async function fingerprint(paths){const hash=createHash('sha256');async function
 async function main(){
  if(Number(process.versions.node.split('.')[0])<24)throw Error('Node.js 24 veya üzeri gerekli: https://nodejs.org');
  // Avoid installing over a running copy of this notebook.
- try{const r=await fetch(address+'api/words/status',{signal:AbortSignal.timeout(1500)});if(r.ok){const status=await r.json();if(status.instanceId!==instanceId)throw Error('8081 portunda başka bir English Desk klasörü açık. Veri karışmaması için onu kapatıp tekrar başlat.');console.log('Uygulama zaten açık: '+address);openBrowser();return;}}catch(error){if(error.message?.includes('başka bir English Desk'))throw error;}
+ try{const r=await fetch(address+'api/words/status',{signal:AbortSignal.timeout(1500)});if(r.ok){const status=await r.json();if(status.instanceId!==instanceId)throw Error(new URL(address).port+' portunda başka bir English Desk klasörü açık. Veri karışmaması için onu kapatıp tekrar başlat.');console.log('Uygulama zaten açık: '+address);openBrowser();return;}}catch(error){if(error.message?.includes('başka bir English Desk'))throw error;}
  await mkdir(runtime,{recursive:true});
  const lockHash=digest(await readFile('package-lock.json'));let state={};try{state=JSON.parse(await readFile(join(runtime,'startup.json'),'utf8'));}catch{}
  if(!existsSync('node_modules/expo/bin/cli')||state.dependencies!==lockHash||state.platform!==process.platform||state.arch!==process.arch){

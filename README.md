@@ -157,7 +157,7 @@ npm run build:web
 npm run preview
 ```
 
-**http://127.0.0.1:8081** adresini aç. Expo geliştirme sunucusu (`npm run web`) tek başına dosya kayıt ve ZIP API'sini sağlamaz; bunlar için `npm run preview` gerekir.
+**http://127.0.0.1:8081** adresini aç. 8081 doluysa başlatıcıyı veya `npm run preview` komutunu `ENGLISH_DESK_LISTEN_PORT=8091` ortam değişkeniyle çalıştır; başlatıcı ve yardımcı betikler bu portu kullanır. Expo geliştirme sunucusu (`npm run web`) tek başına dosya kayıt ve ZIP API'sini sağlamaz; bunlar için `npm run preview` gerekir.
 
 [Yeni bilgisayara kurulum](YENI-PC-KURULUM.txt) · [Sözlük ve çeviri](SOZLUK-VE-CEVIRI.md)
 

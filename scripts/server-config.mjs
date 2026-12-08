@@ -34,3 +34,8 @@ export function serverConfig(env = process.env) {
   createRequestPolicy(origins);
   return { port, bind, origins };
 }
+// The single place local tools read the running app's address from, so a
+// changed ENGLISH_DESK_LISTEN_PORT is honored everywhere.
+export function appAddress(env = process.env) {
+  return new URL(serverConfig(env).origins[0]).origin + "/";
+}
