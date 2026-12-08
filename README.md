@@ -115,6 +115,8 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 
 Okurken **⚡ Tek tıkla kaydet** açıkken bir kelimeye dokunmak onu cümlesiyle birlikte hemen kartlarına ekler; bilgisayardaki sürümde anlamı sözlükten doldurulur. Kartlardaki 🔊 düğmesi kelimeyi cihazın kendi İngilizce sesiyle okur (tarayıcıda Web Speech, telefonda expo-speech).
 
+Hikâye açıldığında metnin **tahmini CEFR seviyesi** gösterilir: kelimeler CEFR-J, Octanove ve Words-CEFR-Dataset listelerinden (çekimli hâlleri kök kelimeye indirilerek) eşleştirilir; metnin en az %95'ini kapsayan en düşük seviye tahmin olarak seçilir. Özel isimler ve listede olmayan kelimeler hesaba katılmaz. **Zor kelimeleri göster** seçilen seviyenin üstünde olup defterinde bulunmayan kelimelerin altını noktalı çizgiyle çizer; seviyen bu bilgisayarda hatırlanır.
+
 ### Tema ve kısayollar
 
 Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş yapar; Sistem seçiliyken bilgisayarının ayarı izlenir. Kelime testlerinde ve **Tekrar et** alanında kartı **Boşluk** veya **Enter** ile çevirir, cevabı **1** (hatırlamadım), **2** (zorlandım) veya **3** (hatırladım) ile kaydedersin.

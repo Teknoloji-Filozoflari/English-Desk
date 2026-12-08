@@ -53,6 +53,17 @@ try {
   );
   assert.equal(translation.ready, false);
   assert.equal(translation.installing, false);
+  const level = await page.evaluate(async () => {
+    const response = await fetch("/api/text/level", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: "The children walked to school. ".repeat(8),
+      }),
+    });
+    return response.json();
+  });
+  assert.equal(level.estimate, "A1");
   await page.getByRole("button", { name: /Türkçe çeviriyi kur/ }).click();
   await page.getByRole("button", { name: "Kurulumu başlat" }).waitFor();
   console.log(

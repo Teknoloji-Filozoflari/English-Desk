@@ -8,6 +8,8 @@ import { Blank, Button } from "../components/ui";
 import type { StudyView } from "../hooks/useStudyView";
 import { styles } from "../styles";
 import { storyNoteLabels, type Editor, type Persist } from "../types";
+import { useTextLevel } from "../hooks/useTextLevel";
+import { LEVELS } from "../../model";
 type Props = {
   readerSettings: StudyView["readerSettings"];
   data: Notebook;
@@ -62,6 +64,8 @@ export function ReaderScreen({
   setQuickSave,
   wordCard,
 }: Props) {
+  const level = useTextLevel(story.text, data.words);
+  const estimate = level.result?.estimate ?? "";
   const {
     readerSize,
     setReaderSize,
@@ -193,6 +197,76 @@ export function ReaderScreen({
             Sil
           </Button>
         </View>
+        {level.available && (level.result || level.error) && (
+          <View style={styles.tip}>
+            {level.error ? (
+              <Text style={styles.hint}>{level.error}</Text>
+            ) : estimate ? (
+              <Text style={styles.tipText}>
+                Tahmini seviye:{" "}
+                <Text style={{ fontWeight: "700" }}>{estimate}</Text>
+                {` · ${estimate} ve altındaki kelimelerin payı: %${level.result?.coverage[estimate]?.toLocaleString("tr-TR")}.`}
+                {story.level && story.level !== estimate
+                  ? ` Hikâyede kayıtlı seviye ${story.level}.`
+                  : ""}
+              </Text>
+            ) : (
+              <Text style={styles.hint}>
+                Seviye tahmini için metin çok kısa.
+              </Text>
+            )}
+            <View style={styles.actions}>
+              {!!estimate && story.level !== estimate && (
+                <Button
+                  small
+                  secondary
+                  disabled={busy}
+                  onPress={() => {
+                    void persist((current) => ({
+                      ...current,
+                      stories: current.stories.map((s) =>
+                        s.id === story.id ? { ...s, level: estimate } : s,
+                      ),
+                    }));
+                  }}
+                >
+                  {`Hikâyenin seviyesini ${estimate} yap`}
+                </Button>
+              )}
+              <Button
+                small
+                secondary={!level.highlight}
+                onPress={() => level.setHighlight(!level.highlight)}
+              >
+                {level.highlight
+                  ? "Zor kelimeleri gizle"
+                  : "Zor kelimeleri göster"}
+              </Button>
+            </View>
+            {level.highlight && (
+              <>
+                <View style={styles.actions}>
+                  <Text style={styles.meta}>Seviyem:</Text>
+                  {LEVELS.slice(0, 5).map((option) => (
+                    <Button
+                      key={option}
+                      small
+                      secondary={level.readerLevel !== option}
+                      onPress={() => level.setReaderLevel(option)}
+                    >
+                      {option}
+                    </Button>
+                  ))}
+                </View>
+                <Text accessibilityLiveRegion="polite" style={styles.hint}>
+                  {level.hardWords.size
+                    ? `${level.readerLevel} üstünde olup defterinde bulunmayan ${level.hardWords.size} farklı kelimenin altı noktalı çizgiyle işaretli. Üzerine gelince seviyesi görünür; dokununca kaydedebilirsin.`
+                    : `Bu metinde ${level.readerLevel} üstünde olup defterinde bulunmayan kelime yok.`}
+                </Text>
+              </>
+            )}
+          </View>
+        )}
         {quickSave && !phraseMode && !sentenceMode && (
           <View style={styles.tip}>
             <Text accessibilityLiveRegion="polite" style={styles.tipText}>
@@ -241,6 +315,7 @@ export function ReaderScreen({
           onPick={pickToken}
           fontSize={readerSize}
           lineHeight={readerSpacing}
+          hardWords={level.highlight ? level.hardWords : undefined}
         />
         <StorySeriesPanel
           compact

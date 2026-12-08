@@ -11,6 +11,7 @@ import { lookupWord } from "./dictionary.mjs";
 import { createBackupApi } from "./backup-api.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
 import { createTranslationInstaller } from "./translation-setup.mjs";
+import { analyzeText } from "./text-level.mjs";
 
 // Keeps the end of the installer's output so a failure can be diagnosed from the
 // server console without sending local paths to the page.
@@ -192,6 +193,45 @@ export function createNotebookServer({
           send(400, { error: error.message });
         } finally {
           activeLookups--;
+        }
+        return;
+      }
+      if (req.url === "/api/text/level") {
+        const send = (status, body) => {
+          res.writeHead(status, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          res.end(JSON.stringify(body));
+        };
+        if (!allowRequest(req)) {
+          send(403, { error: "Yalnızca yerel uygulama erişebilir." });
+          return;
+        }
+        if (req.method !== "POST") {
+          send(405, { error: "Desteklenmeyen işlem." });
+          return;
+        }
+        if (!req.headers["content-type"]?.startsWith("application/json")) {
+          send(415, { error: "JSON gerekli." });
+          return;
+        }
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > 4_000_000) {
+            send(413, { error: "Metin çok uzun." });
+            return;
+          }
+          chunks.push(chunk);
+        }
+        try {
+          const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          if (typeof body?.text !== "string") throw new Error("Metin gerekli.");
+          send(200, analyzeText(body.text));
+        } catch (error) {
+          send(400, { error: error.message });
         }
         return;
       }
