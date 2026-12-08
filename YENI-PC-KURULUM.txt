@@ -1,4 +1,4 @@
-﻿# Klasörü başka bilgisayarda açma
+# Klasörü başka bilgisayarda açma
 
 1. English Notebook proje klasörünün tamamını yazma iznin olan bir konuma kopyala. Uygulamayı kapattıktan sonra kopyala; özellikle `data/notebook.sqlite`
    kişisel hikâye, kelime ve notlarını; `data/story-audio/` seslerini içerir.

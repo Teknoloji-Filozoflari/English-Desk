@@ -1,4 +1,4 @@
-﻿# Kelime kartları, kaynaklar ve yerel çeviri
+# Kelime kartları, kaynaklar ve yerel çeviri
 
 Kelime eklerken yalnızca İngilizce kelimeyi yazıp Kaydet'e basabilirsin. Boş bilgiler tamamlanır. Kaydın eş/zıt anlam alanlarından her kelime için bir kart oluşur; var olan kartlar tekrar eklenmez. Otomatik kartlar yeni kartlar üretmez. Eski kartlar için **Kelimelerim > Eksikleri tamamla**, tek kart için **Sözlükten tamamla** kullanılır. İşlem durdurulduğunda tamamlanan kayıtlar korunur. İnternet yoksa mevcut eş/zıt anlamlardan boş kartlar oluşturulur; sözlük bilgileri daha sonra tamamlanabilir.
 

@@ -1,4 +1,4 @@
-﻿# FAZ 9 — Platform uyumluluğu ve senkronizasyon değerlendirmesi
+# FAZ 9 — Platform uyumluluğu ve senkronizasyon değerlendirmesi
 
 ## Sonuç ve kapsam
 

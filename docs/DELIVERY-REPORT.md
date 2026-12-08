@@ -1,4 +1,4 @@
-﻿# FAZ 10 — Son kalite kontrolü ve teslim
+# FAZ 10 — Son kalite kontrolü ve teslim
 
 Tarih: **20 Ekim 2026 — Europe/Istanbul**. Proje sürümü: `0.1.0`.
 
