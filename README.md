@@ -81,6 +81,10 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; doğru cevap oranını, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör. |
 | **Aktarım**         | CSV/TSV dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV veya Anki metni olarak dışa aktar.                                      |
 
+### Tema ve kısayollar
+
+Sol menüdeki **Tema** bağlantısı Sistem, Açık ve Koyu arasında geçiş yapar; Sistem seçiliyken bilgisayarının ayarı izlenir. Kelime testlerinde ve **Tekrar et** alanında kartı **Boşluk** veya **Enter** ile çevirir, cevabı **1** (hatırlamadım), **2** (zorlandım) veya **3** (hatırladım) ile kaydedersin.
+
 ### İlk çalışma günün
 
 1. **Hikâyeler** bölümünden bir metin ekle veya **Kelimelerim → + Kelime ekle** ile kart oluştur.

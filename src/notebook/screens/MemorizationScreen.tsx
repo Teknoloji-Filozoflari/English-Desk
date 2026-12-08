@@ -176,7 +176,9 @@ export function MemorizationScreen({
                 }}
                 style={[s.tab, filter === key && s.selected]}
               >
-                <Text style={[s.hint, filter === key && { color: "#fff" }]}>
+                <Text
+                  style={[s.hint, filter === key && { color: theme.onAccent }]}
+                >
                   {label} ·{" "}
                   {key === "all"
                     ? enrolled.length

@@ -22,4 +22,4 @@ export function StoryAudio({ audioId, pauseForEditor = false }: { audioId: strin
   </View>;
 }
 
-const styles = StyleSheet.create({ box: { marginTop: 24, padding: 16, borderRadius: 10, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.accentSoft, gap: 10 }, title: { color: theme.ink, fontSize: 15, fontWeight: '700' }, playerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 }, back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }, error: { color: '#A32934', fontSize: 13, lineHeight: 20 } });
+const styles = StyleSheet.create({ box: { marginTop: 24, padding: 16, borderRadius: 10, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.accentSoft, gap: 10 }, title: { color: theme.ink, fontSize: 15, fontWeight: '700' }, playerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 }, back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }, error: { color: theme.danger, fontSize: 13, lineHeight: 20 } });

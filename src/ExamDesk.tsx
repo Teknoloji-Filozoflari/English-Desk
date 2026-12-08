@@ -64,7 +64,9 @@ function Action({
       onPress={onPress}
       style={[s.button, primary && s.primary, disabled && { opacity: 0.45 }]}
     >
-      <Text style={[s.buttonText, primary && { color: "#fff" }]}>{label}</Text>
+      <Text style={[s.buttonText, primary && { color: t.onAccent }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -547,7 +549,9 @@ export function ExamDesk({
                           <Text
                             style={[
                               s.buttonText,
-                              draft.topicId === topic.id && { color: "#fff" },
+                              draft.topicId === topic.id && {
+                                color: t.onAccent,
+                              },
                             ]}
                           >
                             {topic.title}
@@ -925,7 +929,7 @@ function ExamSession({
             onPress={() => navigate(index)}
             style={[
               s.number,
-              !!a.answers[question.id] && { backgroundColor: "#E6EEE4" },
+              !!a.answers[question.id] && { backgroundColor: t.successSoft },
               a.flags.includes(question.id) && { borderColor: t.amberInk },
               position === index && { borderColor: t.accent, borderWidth: 2 },
             ]}
@@ -990,8 +994,8 @@ function ExamSession({
                 },
                 showAnswer &&
                   q.answer === option && {
-                    borderColor: "#3E6C59",
-                    backgroundColor: "#E6EEE4",
+                    borderColor: t.success,
+                    backgroundColor: t.successSoft,
                   },
               ]}
             >
@@ -1159,7 +1163,7 @@ const s = StyleSheet.create({
   resume: {
     padding: 20,
     borderRadius: 12,
-    backgroundColor: "#E6EEE4",
+    backgroundColor: t.successSoft,
     flexDirection: "row",
     gap: 15,
     alignItems: "center",
@@ -1191,7 +1195,7 @@ const s = StyleSheet.create({
   input: {
     minHeight: 46,
     borderWidth: 1,
-    borderColor: "#B9B3A8",
+    borderColor: t.field,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
@@ -1200,7 +1204,7 @@ const s = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: "#202630A6",
+    backgroundColor: t.overlay,
     padding: 16,
     justifyContent: "center",
     alignItems: "center",
@@ -1216,8 +1220,8 @@ const s = StyleSheet.create({
   },
   error: {
     padding: 15,
-    color: "#A32934",
-    backgroundColor: "#FFEBEB",
+    color: t.danger,
+    backgroundColor: t.dangerSoft,
     borderRadius: 8,
   },
   number: {
@@ -1237,7 +1241,7 @@ const s = StyleSheet.create({
   result: {
     padding: 20,
     borderRadius: 12,
-    backgroundColor: "#E6EEE4",
+    backgroundColor: t.successSoft,
     gap: 12,
   },
 });

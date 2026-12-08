@@ -387,7 +387,7 @@ const s = StyleSheet.create({
   hint: { color: theme.muted, fontSize: 14, lineHeight: 22 },
   percent: { color: theme.accent, fontSize: 25, fontWeight: "700" },
   accent: { color: theme.accent, fontSize: 14 },
-  error: { color: "#a52a36", fontSize: 14 },
+  error: { color: theme.danger, fontSize: 14 },
   track: {
     height: 10,
     backgroundColor: theme.accentSoft,

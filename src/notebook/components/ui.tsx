@@ -1,3 +1,4 @@
+import { theme } from "../../theme";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { colors, styles } from "../styles";
 export function Button({
@@ -32,7 +33,7 @@ export function Button({
         style={[
           styles.buttonText,
           secondary && { color: colors.ink },
-          danger && { color: "#a52a36" },
+          danger && { color: theme.danger },
         ]}
       >
         {children}
@@ -64,7 +65,7 @@ export function Field({
         onChangeText={onChange}
         multiline={multiline}
         placeholder={placeholder}
-        placeholderTextColor="#686D74"
+        placeholderTextColor={theme.muted}
         autoCapitalize="sentences"
         maxLength={large ? 100000 : multiline ? 10000 : 500}
         style={[

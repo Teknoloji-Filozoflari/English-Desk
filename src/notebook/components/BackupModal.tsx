@@ -1,3 +1,4 @@
+import { theme } from "../../theme";
 import {
   ActivityIndicator,
   Modal,
@@ -339,6 +340,6 @@ const s = StyleSheet.create({
     backgroundColor: colors.background,
     gap: 8,
   },
-  warning: { fontSize: 14, lineHeight: 22, color: "#8B4027" },
+  warning: { fontSize: 14, lineHeight: 22, color: theme.warningInk },
   loading: { padding: 30, gap: 16 },
 });
