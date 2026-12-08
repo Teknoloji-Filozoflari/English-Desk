@@ -31,6 +31,8 @@ type Props = {
   deleteItem: (kind: Editor["kind"], id: string) => void;
   openChapter: (story: Story) => void;
   pickToken: (token: Token) => void;
+  quickSave: boolean;
+  setQuickSave: (value: boolean) => void;
   wordCard: (word: Word) => React.ReactNode;
 };
 export function ReaderScreen({
@@ -56,6 +58,8 @@ export function ReaderScreen({
   deleteItem,
   openChapter,
   pickToken,
+  quickSave,
+  setQuickSave,
   wordCard,
 }: Props) {
   const {
@@ -142,6 +146,12 @@ export function ReaderScreen({
             Kelime/ifade kaydet
           </Button>
           <Button
+            secondary={!quickSave}
+            onPress={() => setQuickSave(!quickSave)}
+          >
+            {quickSave ? "⚡ Tek tıkla kaydet: Açık" : "⚡ Tek tıkla kaydet"}
+          </Button>
+          <Button
             secondary
             onPress={() => {
               setPhraseToWord(false);
@@ -183,6 +193,14 @@ export function ReaderScreen({
             Sil
           </Button>
         </View>
+        {quickSave && !phraseMode && !sentenceMode && (
+          <View style={styles.tip}>
+            <Text accessibilityLiveRegion="polite" style={styles.tipText}>
+              Bir kelimeye dokununca cümlesiyle birlikte hemen kartlarına
+              eklenir. Zaten kayıtlı kelimeler düzenleme formunda açılır.
+            </Text>
+          </View>
+        )}
         {phraseMode && (
           <View style={styles.tip}>
             <Text accessibilityLiveRegion="polite" style={styles.tipText}>

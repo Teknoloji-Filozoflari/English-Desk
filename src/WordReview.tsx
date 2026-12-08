@@ -1,3 +1,4 @@
+import { SpeakButton } from "./notebook/components/SpeakButton";
 import React, { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Word } from "./model";
@@ -68,7 +69,10 @@ export function WordReview({
       </Text>
       {current ? (
         <View style={styles.card}>
-          <Text style={styles.word}>{current.word}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Text style={styles.word}>{current.word}</Text>
+            <SpeakButton text={current.word} />
+          </View>
           {revealed !== key ? (
             <Pressable
               style={styles.button}

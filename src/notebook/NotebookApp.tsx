@@ -80,6 +80,7 @@ export function NotebookApp() {
     extraSenses,
     setExtraSenses,
     openEditor,
+    quickSaveWord,
     submitEditor,
   } = useNotebookEditor(dataRef, persist, enrichCards, setNotice, setFormError);
   const {
@@ -100,6 +101,7 @@ export function NotebookApp() {
     () => setStoryId(null),
   );
   const [phraseMode, setPhraseMode] = useState(false);
+  const [quickSave, setQuickSave] = useState(false);
   const [phraseToWord, setPhraseToWord] = useState(false);
   const [phraseStart, setPhraseStart] = useState<Token | null>(null);
   const [sentenceMode, setSentenceMode] = useState(false);
@@ -241,6 +243,19 @@ export function NotebookApp() {
           word.storyId === story.id || word.storyIds?.includes(story.id),
       ) ?? candidates[0];
     const sentence = sentenceAt(readingText, start, end);
+    if (quickSave && !existing) {
+      void quickSaveWord({
+        word: selection,
+        level: "",
+        storyId: story.id,
+        example: sentence,
+        type: /\s/.test(selection) ? "phrase" : "",
+        sourceStoryId: story.id,
+        sourceSentence: sentence,
+        sourceSelection: selection,
+      });
+      return;
+    }
     openEditor("words", existing, {
       ...(!existing
         ? {
@@ -546,6 +561,8 @@ export function NotebookApp() {
               deleteItem={deleteItem}
               openChapter={openChapter}
               pickToken={pickToken}
+              quickSave={quickSave}
+              setQuickSave={setQuickSave}
               wordCard={wordCard}
             />
           )}

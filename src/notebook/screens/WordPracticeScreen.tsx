@@ -1,3 +1,4 @@
+import { SpeakButton } from "../components/SpeakButton";
 import {
   shortcutsAvailable,
   useKeyboardShortcuts,
@@ -234,9 +235,18 @@ function PracticeCard({
             ? "Türkçe anlamını hafızandan bul."
             : "İngilizce kelimeyi hafızandan üret."}
       </Text>
-      <Text selectable accessibilityLabel="Test sorusu" style={s.prompt}>
-        {prompt}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <Text
+          selectable
+          accessibilityLabel="Test sorusu"
+          style={[s.prompt, { flexShrink: 1 }]}
+        >
+          {prompt}
+        </Text>
+        {actualDirection === "en-tr" && !cloze && (
+          <SpeakButton text={word.word} />
+        )}
+      </View>
       {mode === "cloze" && !feedback && contexts.length > 1 && (
         <View style={s.row}>
           {contexts.map((context, index) => (

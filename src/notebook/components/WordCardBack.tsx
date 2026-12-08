@@ -1,3 +1,4 @@
+import { SpeakButton } from "./SpeakButton";
 import { Text, View } from "react-native";
 import type { Word } from "../../model";
 import { styles } from "../styles";
@@ -12,9 +13,12 @@ export function WordCardBack({
   return (
     <View style={{ gap: 10 }}>
       {showWord && (
-        <Text selectable style={styles.h2}>
-          {word.word}
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Text selectable style={styles.h2}>
+            {word.word}
+          </Text>
+          <SpeakButton text={word.word} />
+        </View>
       )}
       <Text selectable style={styles.h2}>
         {word.meaning}

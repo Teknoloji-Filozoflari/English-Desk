@@ -26,20 +26,12 @@ export function useNotebookEditor(
 ) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [extraSenses, setExtraSenses] = useState<WordSense[]>([]);
-  function openEditor(
+  function buildEditor(
     kind: Editor["kind"],
     row?: Story | Word | Grammar | StoryNote,
     preset: Record<string, string> = {},
     importNotes: string[] = [],
-  ) {
-    setFormError("");
-    setExtraSenses(
-      kind === "words"
-        ? ((row as Word | undefined)?.senses ?? []).map((sense) => ({
-            ...sense,
-          }))
-        : [],
-    );
+  ): Editor {
     const values: Record<string, string> =
       kind === "stories"
         ? { title: "", text: "", level: "" }
@@ -71,7 +63,7 @@ export function useNotebookEditor(
       : {};
     const forms =
       kind === "words" ? (row as Word | undefined)?.verbForms : undefined;
-    setEditor({
+    return {
       kind,
       id: row?.id,
       values: {
@@ -94,7 +86,48 @@ export function useNotebookEditor(
         ...preset,
       } as Record<string, string>,
       importNotes,
-    });
+    };
+  }
+  function openEditor(
+    kind: Editor["kind"],
+    row?: Story | Word | Grammar | StoryNote,
+    preset: Record<string, string> = {},
+    importNotes: string[] = [],
+  ) {
+    setFormError("");
+    setExtraSenses(
+      kind === "words"
+        ? ((row as Word | undefined)?.senses ?? []).map((sense) => ({
+            ...sense,
+          }))
+        : [],
+    );
+    setEditor(buildEditor(kind, row, preset, importNotes));
+  }
+  // Save a new word card straight from a story, without opening the form.
+  // On the desktop app the dictionary then fills in its meaning.
+  async function quickSaveWord(preset: Record<string, string>) {
+    let result: ReturnType<typeof applyEditor>;
+    try {
+      result = applyEditor(
+        dataRef.current,
+        buildEditor("words", undefined, preset),
+        [],
+        id,
+      );
+    } catch (error) {
+      setNotice(errorMessage(error));
+      return false;
+    }
+    const ok = await persist(() => result.data);
+    if (!ok) return false;
+    setNotice(
+      Platform.OS === "web"
+        ? `“${preset.word}” kartlarına eklendi. Anlamı sözlükten dolduruluyor.`
+        : `“${preset.word}” kartlarına eklendi.`,
+    );
+    if (Platform.OS === "web") void enrichCards([result.recordId]);
+    return true;
   }
   async function submitEditor() {
     if (!editor) return;
@@ -119,6 +152,7 @@ export function useNotebookEditor(
     extraSenses,
     setExtraSenses,
     openEditor,
+    quickSaveWord,
     submitEditor,
   };
 }
