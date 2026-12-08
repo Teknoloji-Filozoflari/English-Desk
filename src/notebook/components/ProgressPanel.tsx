@@ -9,7 +9,8 @@ import {
 import type { Persist } from "../types";
 import { Button, Field } from "./ui";
 import { styles } from "../styles";
-import { theme } from "../../theme";
+import { TrendChart } from "./TrendChart";
+import { WeakWordQuiz } from "./WeakWordQuiz";
 export function ProgressPanel({
   data,
   now,
@@ -204,29 +205,7 @@ export function ProgressPanel({
           : ` Değişim: ${difference > 0 ? "+" : ""}${difference} yüzde puan.`}
       </Text>
       <Text style={styles.label}>Son 14 günün cevap başarısı</Text>
-      {report.trend.map((day) => (
-        <View key={day.day} style={{ gap: 4 }}>
-          <Text
-            accessibilityLabel={`${day.day} cevap başarısı`}
-            style={styles.hint}
-          >
-            {day.day} · {accuracy(day)}
-          </Text>
-          <View
-            accessible={false}
-            style={{ height: 7, backgroundColor: theme.line, borderRadius: 4 }}
-          >
-            <View
-              style={{
-                height: 7,
-                width: `${day.percent ?? 0}%`,
-                backgroundColor: theme.accent,
-                borderRadius: 4,
-              }}
-            />
-          </View>
-        </View>
-      ))}
+      <TrendChart days={report.trend} />
       <Text style={styles.hint}>
         Eski kayıtlardan {report.legacyReviewDays} başarılı ezber günü
         tamamlanma sayısına dahil edildi. Eski yanlış denemeler
@@ -255,6 +234,10 @@ export function ProgressPanel({
           >{`Zorlandığım kelimeyi aç: ${row.word.word}`}</Button>
         </View>
       ))}
+      <WeakWordQuiz
+        weak={report.difficult.map((row) => row.word)}
+        all={data.words}
+      />
       <Text style={styles.h2}>Gramerde zorlandığın konular</Text>
       {!report.grammarTopics.length && (
         <Text style={styles.hint}>

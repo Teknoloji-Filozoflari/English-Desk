@@ -78,7 +78,7 @@ Hazır imaj **Linux amd64** içindir; x86_64 Windows/macOS üzerinde Docker Desk
 | **Kelime testleri** | Klasik kart, İngilizce→Türkçe, Türkçe→İngilizce, yazılı cevap ve cümleden boşluk doldurma modlarıyla çalış.                                        |
 | **Gramer**          | Tense, Modality ve kişisel başlıklarda not tut; kural hatırlama, örnek seçme ve cümle tamamlama alıştırmaları yap.                                 |
 | **Sınavlar**        | Test hazırla, çalışma/deneme modunu kullan, yarım oturuma devam et; yanlışlarını yeniden çöz ve haftalık karma mini sınav yap.                     |
-| **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; doğru cevap oranını, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör. |
+| **İstatistikler**   | İlk öğrenme ve başarılı tekrarı ayrı izle; son 14 günün doğru/yanlış grafiğini, zorlandığın içerikleri, günlük/haftalık hedefleri ve kayıtlı sınav sürelerini gör; sık unuttuğun kelimelerle tekrar tarihlerini değiştirmeyen mini sınav çöz. |
 | **Aktarım**         | CSV/TSV dosyasını önizle ve sütunları eşleştir; onayla içe aktar; CSV, TSV veya Anki metni olarak dışa aktar.                                      |
 
 ### Tek tıkla kelime ve telaffuz
