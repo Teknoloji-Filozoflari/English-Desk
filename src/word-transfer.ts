@@ -107,7 +107,7 @@ export function checkTransferFile(name: string, size: number) {
   const extension = name.split(".").at(-1)?.toLowerCase();
   if (!["csv", "tsv", "txt"].includes(extension ?? ""))
     throw Error(
-      "Yalnız CSV, TSV veya UTF-8 TXT metni seç. Anki .apkg paketleri ve Excel .xlsx desteklenmiyor.",
+      "Yalnız CSV, TSV veya UTF-8 TXT metni seç. Anki .apkg paketleri yalnız masaüstü uygulamasında açılır; Excel .xlsx desteklenmiyor.",
     );
   if (!Number.isFinite(size) || size <= 0 || size > MAX_TRANSFER_BYTES)
     throw Error("Kelime dosyası boş olmamalı ve en fazla 5 MB olmalı.");

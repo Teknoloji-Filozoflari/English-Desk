@@ -12,6 +12,7 @@ import { createBackupApi } from "./backup-api.mjs";
 import { translationReady, stopTranslation } from "./translator.mjs";
 import { createTranslationInstaller } from "./translation-setup.mjs";
 import { analyzeText } from "./text-level.mjs";
+import { apkgToText, MAX_APKG_BYTES, wordsToApkg } from "./anki-package.mjs";
 
 // Keeps the end of the installer's output so a failure can be diagnosed from the
 // server console without sending local paths to the page.
@@ -193,6 +194,61 @@ export function createNotebookServer({
           send(400, { error: error.message });
         } finally {
           activeLookups--;
+        }
+        return;
+      }
+      if (req.url?.startsWith("/api/anki/")) {
+        const send = (status, body) => {
+          res.writeHead(status, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          res.end(JSON.stringify(body));
+        };
+        if (!allowRequest(req)) {
+          send(403, { error: "Yalnızca yerel uygulama erişebilir." });
+          return;
+        }
+        const route = `${req.method} ${req.url}`;
+        if (
+          route !== "POST /api/anki/import" &&
+          route !== "POST /api/anki/export"
+        ) {
+          send(405, { error: "Desteklenmeyen işlem." });
+          return;
+        }
+        const limit =
+          route === "POST /api/anki/import" ? MAX_APKG_BYTES : 20_000_000;
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > limit) {
+            send(413, { error: "Dosya çok büyük." });
+            return;
+          }
+          chunks.push(chunk);
+        }
+        try {
+          if (route === "POST /api/anki/import") {
+            send(200, await apkgToText(Buffer.concat(chunks)));
+            return;
+          }
+          if (!req.headers["content-type"]?.startsWith("application/json"))
+            throw new Error("JSON gerekli.");
+          const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          if (!Array.isArray(body?.words))
+            throw new Error("Kelime listesi gerekli.");
+          const file = await wordsToApkg(body.words);
+          res.writeHead(200, {
+            "Content-Type": "application/octet-stream",
+            "Content-Length": file.length,
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+          });
+          res.end(file);
+        } catch (error) {
+          send(400, { error: error.message });
         }
         return;
       }

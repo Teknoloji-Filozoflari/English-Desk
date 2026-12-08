@@ -64,10 +64,35 @@ try {
     return response.json();
   });
   assert.equal(level.estimate, "A1");
+  const anki = await page.evaluate(async () => {
+    const exported = await fetch("/api/anki/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        words: [
+          {
+            id: "a",
+            word: "quiet",
+            meaning: "sessiz",
+            type: "",
+            example: "",
+            translation: "",
+          },
+        ],
+      }),
+    });
+    const imported = await fetch("/api/anki/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: await exported.blob(),
+    });
+    return imported.json();
+  });
+  assert.match(anki.text ?? JSON.stringify(anki), /quiet\tsessiz/);
   await page.getByRole("button", { name: /Türkçe çeviriyi kur/ }).click();
   await page.getByRole("button", { name: "Kurulumu başlat" }).waitFor();
   console.log(
-    `Masaüstü uygulaması açıldı (${url.origin}), kayıt yazıldı, çeviri kurulumu açılıyor.`,
+    `Masaüstü uygulaması açıldı (${url.origin}), kayıt yazıldı, çeviri kurulumu açılıyor, seviye ve Anki paketi çalışıyor.`,
   );
 } finally {
   await app.close();

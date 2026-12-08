@@ -1,7 +1,12 @@
 import { useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { wordLevel, type Notebook } from "../../model";
-import { chooseWordTable, downloadWordTable } from "../../word-transfer-file";
+import {
+  ankiPackageSupported,
+  chooseWordTable,
+  downloadAnkiPackage,
+  downloadWordTable,
+} from "../../word-transfer-file";
 import {
   applyWordImport,
   exportWordTable,
@@ -187,6 +192,24 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
       setWorking(false);
     }
   }
+  async function downloadApkg() {
+    if (busy || lock.current) return;
+    lock.current = true;
+    setWorking(true);
+    setError("");
+    setNotice("");
+    try {
+      const count = await downloadAnkiPackage(data);
+      setNotice(
+        `${count} kelime “English Desk” destesi olarak Anki paketine yazıldı. Anki'de Dosya > İçe aktar ile aç.`,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Anki paketi hazırlanamadı.");
+    } finally {
+      lock.current = false;
+      setWorking(false);
+    }
+  }
   const columns = table ? tableColumns(table, header) : [];
   const rows = plan?.rows.slice(page * 25, (page + 1) * 25) ?? [];
   const stale = !!plan && plan.signature !== transferSignature(data);
@@ -216,9 +239,9 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
               kullanılmaya devam eder.
             </Text>
             <Text style={styles.hint}>
-              Anki uyumu metin alanları ve etiketlerle sınırlıdır. Yerel .apkg
-              paketleri, deste/not şablonları, medya, cloze şablonları ve Anki
-              tekrar takvimi desteklenmez. HTML çalıştırılmaz, düz metin kalır.
+              {ankiPackageSupported
+                ? "Anki .apkg paketlerinden notların alanları ve etiketleri alınır; ses, resim, cloze şablonları ve Anki tekrar takvimi aktarılmaz. HTML düz metne çevrilir."
+                : "Anki uyumu metin alanları ve etiketlerle sınırlıdır. .apkg paketleri yalnız masaüstü uygulamasında açılır. HTML çalıştırılmaz, düz metin kalır."}
             </Text>
             <Button
               secondary
@@ -227,7 +250,9 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
                 void choose();
               }}
             >
-              {source ? "Başka kelime dosyası seç" : "CSV / TSV dosyası seç"}
+              {source
+                ? "Başka kelime dosyası seç"
+                : "CSV / TSV / Anki dosyası seç"}
             </Button>
             {!!notice && (
               <Text accessibilityLiveRegion="polite" style={styles.hint}>
@@ -539,7 +564,26 @@ export function WordTransferModal({ data, persist, disabled, onClose }: Props) {
                     : `${format.toUpperCase()} hazırla`}
                 </Button>
               ))}
+              {ankiPackageSupported && (
+                <Button
+                  small
+                  secondary
+                  disabled={busy || !data.words.length}
+                  onPress={() => {
+                    void downloadApkg();
+                  }}
+                >
+                  Anki paketi (.apkg) indir
+                </Button>
+              )}
             </View>
+            {ankiPackageSupported && (
+              <Text style={styles.hint}>
+                Anki paketi her kelimeyi yeni kart olarak “English Desk”
+                destesine ekler. Aynı paketi yeniden içe aktarınca Anki aynı
+                notları günceller.
+              </Text>
+            )}
             {exportPreview && (
               <View style={{ gap: 10 }}>
                 <Text style={styles.label}>
